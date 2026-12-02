@@ -1,0 +1,840 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% -----------------------------------------------------------------------------
+% Fonts (Arial with metrically identical Liberation Sans fallback on Linux)
+% -----------------------------------------------------------------------------
+\usepackage{fontspec}
+\IfFontExistsTF{Arial}{%
+  \setsansfont{Arial}%
+  \setmainfont{Arial}%
+}{%
+  \setsansfont{Liberation Sans}%
+  \setmainfont{Liberation Sans}%
+}
+\IfFontExistsTF{Consolas}{%
+  \setmonofont[Scale=0.84]{Consolas}%
+}{%
+  \setmonofont[Scale=0.84]{Liberation Mono}%
+}
+\renewcommand{\familydefault}{\sfdefault}
+
+% -----------------------------------------------------------------------------
+% Packages
+% -----------------------------------------------------------------------------
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{calc}
+
+% -----------------------------------------------------------------------------
+% Color Palette (Restrained, High-Contrast Editorial / Academic)
+% -----------------------------------------------------------------------------
+\definecolor{Navy}{HTML}{1B365D}
+\definecolor{Teal}{HTML}{0D7A7A}
+\definecolor{Coral}{HTML}{C84B31}
+\definecolor{Ink}{HTML}{1A1F24}
+\definecolor{Muted}{HTML}{5A6572}
+\definecolor{RuleGray}{HTML}{D6DDE6}
+\definecolor{GridGray}{HTML}{E9EEF4}
+\definecolor{PanelBg}{HTML}{F5F7FA}
+
+% -----------------------------------------------------------------------------
+% Clean, Flat, Sharp Beamer Theme (Zero Rounded Corners, Zero Shadows)
+% -----------------------------------------------------------------------------
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.75cm, text margin right=0.75cm}
+
+\setbeamercolor{normal text}{fg=Ink, bg=white}
+\setbeamercolor{structure}{fg=Navy}
+\setbeamercolor{frametitle}{fg=Navy, bg=white}
+\setbeamercolor{item}{fg=Navy}
+\setbeamercolor{subitem}{fg=Teal}
+
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\footnotesize, series=\normalfont}
+
+% Clean square bullet items
+\setbeamertemplate{itemize item}{\raisebox{0.25ex}{\rule{3.5pt}{3.5pt}}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.3ex}{\rule{2.5pt}{2.5pt}}}
+\setlength{\leftmargini}{1.1em}
+
+% Custom Timing Tag for Frametitle
+\newcommand{\slidetime}{}
+\newcommand{\setslidetime}[1]{\renewcommand{\slidetime}{#1}}
+
+% Frametitle: sharp, minimalist header with right-aligned timing & crisp rule
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.20cm}%
+  \begin{minipage}[b]{\textwidth}%
+    \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle%
+    \hfill%
+    {\footnotesize\color{Muted}\slidetime}%
+    \par\vspace{0.11cm}%
+    {\color{RuleGray}\hrule height 0.6pt}%
+  \end{minipage}%
+  \vspace{0.06cm}%
+}
+
+% Minimalist Footer
+\setbeamertemplate{footline}{%
+  \begin{minipage}{\textwidth}%
+    \hspace{0.75cm}%
+    \begin{minipage}{\dimexpr\textwidth-1.5cm\relax}%
+      {\color{RuleGray}\hrule height 0.4pt}%
+      \vspace{0.07cm}%
+      {\scriptsize\color{Muted}CTEC2711 Data Structures and Algorithms \quad|\quad Group 1: Riverside Library \quad|\quad DMUC%
+      \hfill \insertframenumber\ /\ \inserttotalframenumber}%
+      \vspace{0.16cm}%
+    \end{minipage}%
+  \end{minipage}%
+}
+
+% -----------------------------------------------------------------------------
+% Flat Sharp Callout Helpers (No Rounded Corners, Clean Ragged-Right Text)
+% -----------------------------------------------------------------------------
+\newcommand{\callout}[3][Navy]{%
+  \noindent\begin{tikzpicture}
+    \node[
+      inner xsep=9pt, inner ysep=5.5pt,
+      fill=PanelBg,
+      text width=\dimexpr\linewidth-20pt\relax,
+      anchor=west,
+      align=left
+    ] (box) {%
+      \raggedright%
+      {\footnotesize\bfseries\color{#1}#2}\par\vspace{2pt}%
+      {\footnotesize\color{Ink}#3}%
+    };
+    \fill[#1] (box.north west) rectangle ([xshift=2.4pt]box.south west);
+  \end{tikzpicture}%
+}
+
+\newcommand{\kpistrip}[3][Navy]{%
+  \noindent\begin{tikzpicture}
+    \node[
+      inner xsep=8pt, inner ysep=5.5pt,
+      fill=PanelBg,
+      text width=\dimexpr\linewidth-18pt\relax,
+      anchor=west,
+      align=left
+    ] (box) {%
+      \raggedright%
+      {\scriptsize\bfseries\color{Muted}#2}\par\vspace{2pt}%
+      {\small\bfseries\color{#1}#3}%
+    };
+    \fill[#1] (box.north west) rectangle ([yshift=-2pt]box.north east);
+  \end{tikzpicture}%
+}
+
+% -----------------------------------------------------------------------------
+% Code Listing Style (Sharp Flat Panel, Left Navy Bar)
+% -----------------------------------------------------------------------------
+\lstdefinestyle{javaClean}{
+  language=Java,
+  basicstyle=\ttfamily\scriptsize\color{Ink},
+  keywordstyle=\bfseries\color{Navy},
+  commentstyle=\itshape\color{Muted},
+  stringstyle=\color{Teal},
+  showstringspaces=false,
+  tabsize=4,
+  breaklines=true,
+  backgroundcolor=\color{PanelBg},
+  frame=leftline,
+  framerule=2.2pt,
+  rulecolor=\color{Navy},
+  framesep=7pt,
+  xleftmargin=9pt,
+  aboveskip=0pt,
+  belowskip=0pt
+}
+
+% -----------------------------------------------------------------------------
+% Shared PGFPlots Minimalist Styling
+% -----------------------------------------------------------------------------
+\pgfplotsset{
+  clean axis/.style={
+    axis lines*=left,
+    axis line style={RuleGray, line width=0.7pt},
+    tick style={RuleGray, line width=0.6pt},
+    major tick length=3pt,
+    ymajorgrids=true,
+    grid style={GridGray, line width=0.5pt},
+    tick label style={font=\sffamily\scriptsize, color=Muted},
+    label style={font=\sffamily\scriptsize\bfseries, color=Ink},
+    title style={font=\sffamily\footnotesize\bfseries, color=Navy, yshift=-2pt},
+    every axis plot/.append style={line width=1.45pt},
+  },
+  arrLine/.style={color=Navy, mark=*, mark size=2.1pt, mark options={fill=Navy}},
+  bstLine/.style={color=Teal, mark=square*, mark size=2.0pt, mark options={fill=Teal}},
+  mapLine/.style={color=Coral, mark=triangle*, mark size=2.4pt, mark options={fill=Coral}},
+}
+
+% Clean Arial/Liberation Sans notation helpers (consistent typography everywhere)
+\newcommand{\bigo}[1]{\textsf{O}(#1)}
+\newcommand{\varN}{\textit{N}}
+\newcommand{\varn}{\textit{n}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% -----------------------------------------------------------------------------
+% Document
+% -----------------------------------------------------------------------------
+\begin{document}
+
+% =============================================================================
+% COVER SLIDE (Unnumbered so Slides 1–10 match speaker assignments)
+% =============================================================================
+\begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[Navy] (current page.north west) rectangle ([xshift=0.35cm]current page.south west);
+    \fill[Coral] ([xshift=0.35cm]current page.north west) rectangle ([xshift=0.45cm]current page.south west);
+  \end{tikzpicture}
+  \vspace*{1.05cm}
+  \hspace*{0.4cm}%
+  \begin{minipage}{0.88\textwidth}
+    {\footnotesize\bfseries\color{Teal}CTEC2711 \quad\textbullet\quad DATA STRUCTURES AND ALGORITHMS}\par
+    \vspace{0.35cm}
+    {\fontsize{28}{32}\selectfont\bfseries\color{Navy}Riverside Library}\par
+    \vspace{0.18cm}
+    {\Large\color{Ink}The Right Tool for the Job \textemdash\ Group 1}\par
+    \vspace{0.62cm}
+    {\color{RuleGray}\hrule height 0.8pt}\par
+    \vspace{0.62cm}
+    \begin{tabular}{@{}p{4.1cm}p{7.8cm}@{}}
+      {\scriptsize\bfseries\color{Muted}INSTITUTION} & {\scriptsize\bfseries\color{Muted}SCOPE} \\[2pt]
+      {\footnotesize Faculty of Computing} & {\footnotesize Custom Java implementations: Array, BST, Hash Map} \\
+      {\footnotesize De Montfort University Cambodia} & {\footnotesize Linear vs Binary Search \;\textbullet\; Insertion vs Merge Sort} \\[10pt]
+      {\scriptsize\bfseries\color{Muted}LECTURER} & {\scriptsize\bfseries\color{Muted}BENCHMARK SCALE} \\[2pt]
+      {\footnotesize Dr. Paul Morrison, DSc, MBA} & {\footnotesize 100, 1,000, and 10,000 Book records (3 runs averaged)} \\
+    \end{tabular}
+  \end{minipage}
+\end{frame}
+
+% =============================================================================
+% SLIDE 1: ORGANISATION, MISSION & TEAM ROLES
+% =============================================================================
+\setslidetime{0\textendash 1 min}
+\begin{frame}{Group 1: Riverside Library \textemdash\ Organisation \& Team}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      {\small\bfseries\color{Navy}Our Organisation \& Mission}\par\vspace{0.12cm}
+      \begin{itemize}\setlength{\itemsep}{3.5pt}\footnotesize\raggedright
+        \item \textbf{Organisation:} Riverside Library
+        \item \textbf{Record schema:} \texttt{Book(bookNumber: int, title: String, year: int)}
+        \item \textbf{Daily staff tasks:} Add new purchases/donations, remove lost or damaged books, look up books by number, and display the catalogue in order.
+        \item \textbf{Goal:} Build 3 data structures, 2 searches, and 2 sorts from scratch in Java, benchmark from 100 to 10,000 records, and recommend the best fit.
+      \end{itemize}
+      \vspace{0.20cm}
+      \callout[Coral]{Most Frequent Staff Action}{%
+        \textbf{Find a book by its book number} \textemdash\ happens constantly at the front desk for loans, returns, and availability checks.%
+      }
+    \end{column}
+    \hfill
+    \begin{column}{0.44\textwidth}
+      {\small\bfseries\color{Navy}Team Roles (Every Member Codes \& Speaks)}\par\vspace{0.12cm}
+      \renewcommand{\arraystretch}{1.22}
+      \scriptsize
+      \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.75cm} Y@{}}
+        \toprule
+        \textbf{Member / Role} & \textbf{Ownership} \\
+        \midrule
+        \textbf{Member 1} \newline {\color{Muted}Team Lead} & Plan, coordination, Slides 1 \& 8 \\
+        \textbf{Member 2} \newline {\color{Muted}Structure Builder 1} & Array \& Hash Map, Slide 2 \\
+        \textbf{Member 3} \newline {\color{Muted}Structure Builder 2} & BST \& Break Tests, Slide 5 \\
+        \textbf{Member 4} \newline {\color{Muted}Algorithm Builder} & Searching \& Sorting, Slides 6 \& 7 \\
+        \textbf{Member 5} \newline {\color{Muted}Tester \& Record Keeper} & Benchmarks \& Charts, Slides 3, 4, 9 \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 2: WHAT WE BUILT
+% =============================================================================
+\setslidetime{1\textendash 3 min}
+\begin{frame}[fragile]{What We Built: Three Data Structures From Scratch}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      {\small\bfseries\color{Navy}Custom Java Implementations (No Built-Ins)}\par\vspace{0.12cm}
+      \begin{itemize}\setlength{\itemsep}{3.5pt}\footnotesize\raggedright
+        \item \textbf{Structure 1:} \texttt{BookArray} \textemdash\ contiguous fixed-capacity array
+        \item \textbf{Structure 2:} \texttt{BookBST} \textemdash\ iterative binary search tree
+        \item \textbf{Structure 3:} \texttt{BookHashMap} \textemdash\ separate-chaining hash table
+        \item All four required operations built from scratch: \texttt{add()}, \texttt{remove()}, \texttt{find()}, and \texttt{display()}.
+        \item \textbf{Live Demo:} Run \texttt{java Main} to execute the 10-record verification test live.
+      \end{itemize}
+      \vspace{0.18cm}
+      \callout[Teal]{Step 4 Verification Result \textemdash\ 5 / 5 PASS}{%
+        Tested 10 fictional books (\texttt{\#101\textendash\#110}) across all 3 structures: add 10, display all, find existing (\texttt{\#104}), find missing (\texttt{\#999} $\to$ \texttt{null}), remove \texttt{\#104} and re-display. All outputs matched expectations.%
+      }
+    \end{column}
+    \hfill
+    \begin{column}{0.49\textwidth}
+      {\small\bfseries\color{Navy}Code Highlight: \texttt{BookHashMap.java}}\par\vspace{0.12cm}
+\begin{lstlisting}[style=javaClean]
+// O(1) average lookup by book number
+public Book find(int bookNumber) {
+    int idx = hash(bookNumber);
+    Entry current = buckets[idx];
+    while (current != null) {
+        if (current.key == bookNumber)
+            return current.value;
+        current = current.next;
+    }
+    return null;
+}
+\end{lstlisting}
+      \vspace{0.18cm}
+      \renewcommand{\arraystretch}{1.20}
+      \scriptsize
+      \begin{tabularx}{\linewidth}{@{}l Y l@{}}
+        \toprule
+        \textbf{Test Case (10 Books)} & \textbf{Observed Output} & \textbf{Status} \\
+        \midrule
+        Add 10 (\#101\textendash\#110) & Size = 10 in all 3 structures & \textbf{\color{Teal}PASS} \\
+        Find existing (\#104) & \textit{Modern Database Design} & \textbf{\color{Teal}PASS} \\
+        Find missing (\#999) & Returns \texttt{null} & \textbf{\color{Teal}PASS} \\
+        Remove \#104 \& list & \texttt{true}, size = 9, absent & \textbf{\color{Teal}PASS} \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 3: BIG O PREDICTIONS & METHODOLOGY
+% =============================================================================
+\setslidetime{3\textendash 4 min}
+\begin{frame}{Outcome 1: Big O Predictions Before Testing}
+  \renewcommand{\arraystretch}{1.42}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}l Y Y Y@{}}
+    \toprule
+    \textbf{Data Structure} & \textbf{Predicted Add} & \textbf{Predicted Remove} & \textbf{Predicted Find} \\
+    \midrule
+    \textbf{\color{Navy}Array} &
+      \bigo{1} at the end &
+      \bigo{\varn}, later books must shift left &
+      \bigo{\varn} linear scan if unsorted \\
+    \textbf{\color{Teal}Binary Search Tree} &
+      \bigo{log \varn} avg; \bigo{\varn} worst if sorted &
+      \bigo{log \varn} avg; \bigo{\varn} worst if skewed &
+      \bigo{log \varn} avg; \bigo{\varn} worst if skewed \\
+    \textbf{\color{Coral}Hash Map} &
+      \bigo{1} avg; \bigo{\varn} worst on collisions &
+      \bigo{1} avg; \bigo{\varn} worst on collisions &
+      \bigo{1} avg; \bigo{\varn} worst on collisions \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{0.52cm}
+  {\small\bfseries\color{Navy}Experimental Methodology (Step 5)}\par\vspace{0.20cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.315\textwidth}
+      \kpistrip[Navy]{DATASET SIZES}{100 \;\textbullet\; 1,000 \;\textbullet\; 10,000}
+      \vspace{0.12cm}
+      {\scriptsize\color{Muted}\raggedright Unique random Book records generated in Java using fixed reproducible seeds.\par}
+    \end{column}
+    \hfill
+    \begin{column}{0.315\textwidth}
+      \kpistrip[Teal]{REPEATABILITY}{3 Runs Averaged (ms)}
+      \vspace{0.12cm}
+      {\scriptsize\color{Muted}\raggedright Measured across 3 independent runs per size after JVM warm-up via \texttt{System.nanoTime()}.\par}
+    \end{column}
+    \hfill
+    \begin{column}{0.315\textwidth}
+      \kpistrip[Coral]{TIMED WORKLOADS}{Add \varN\;\textbullet\;Find 1k\;\textbullet\;Rm 100}
+      \vspace{0.12cm}
+      {\scriptsize\color{Muted}\raggedright Identical workloads executed across Array, Binary Search Tree, and Hash Map.\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 4: MEASURED TIMING CHARTS (VECTOR PGFPLOTS)
+% =============================================================================
+\setslidetime{4\textendash 5 min}
+\begin{frame}{Outcome 1: Measured Timing Charts (100 to 10,000 Records)}
+  % Shared clean legend centered above all three plots
+  \begin{center}
+    \begin{tikzpicture}[baseline=-0.5ex]
+      \draw[Navy, line width=1.6pt] (0,0) -- (0.50,0);
+      \fill[Navy] (0.25,0) circle (2.1pt);
+    \end{tikzpicture}\hspace{4pt}{\footnotesize\bfseries Array}%
+    \hspace{0.85cm}%
+    \begin{tikzpicture}[baseline=-0.5ex]
+      \draw[Teal, line width=1.6pt] (0,0) -- (0.50,0);
+      \fill[Teal] (0.19,-0.06) rectangle (0.31,0.06);
+    \end{tikzpicture}\hspace{4pt}{\footnotesize\bfseries Binary Search Tree}%
+    \hspace{0.85cm}%
+    \begin{tikzpicture}[baseline=-0.5ex]
+      \draw[Coral, line width=1.6pt] (0,0) -- (0.50,0);
+      \fill[Coral] (0.25,0.08) -- (0.17,-0.06) -- (0.33,-0.06) -- cycle;
+    \end{tikzpicture}\hspace{4pt}{\footnotesize\bfseries Hash Map}
+  \end{center}
+  \vspace{-0.18cm}
+
+  % Three crisp side-by-side vector charts
+  \noindent\begin{minipage}[t]{0.325\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[
+        clean axis,
+        width=\linewidth, height=4.25cm,
+        title={Add All \varN\ Records},
+        ylabel={Avg Time (ms)},
+        xlabel={Records (\varN)},
+        xtick={1,2,3},
+        xticklabels={100, 1{,}000, 10{,}000},
+        xmin=0.75, xmax=3.38,
+        ymin=0, ymax=1.02,
+        ytick={0, 0.2, 0.4, 0.6, 0.8, 1.0},
+        clip=false,
+      ]
+        \addplot[arrLine] coordinates {(1,0.0019) (2,0.0156) (3,0.1408)};
+        \addplot[bstLine] coordinates {(1,0.0066) (2,0.0780) (3,0.8624)};
+        \addplot[mapLine] coordinates {(1,0.0024) (2,0.0217) (3,0.8222)};
+
+        % Clean non-overlapping labels
+        \node[above, font=\sffamily\tiny\bfseries, color=Teal, yshift=2pt] at (axis cs:3,0.8624) {0.862};
+        \node[below right, font=\sffamily\tiny\bfseries, color=Coral, xshift=-1pt, yshift=-1pt] at (axis cs:3,0.8222) {0.822};
+        \node[above, font=\sffamily\tiny\bfseries, color=Navy, yshift=2pt] at (axis cs:3,0.1408) {0.141};
+        \node[above left, font=\sffamily\tiny\bfseries, color=Teal, xshift=-1pt, yshift=2pt] at (axis cs:2,0.0780) {0.078};
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.325\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[
+        clean axis,
+        width=\linewidth, height=4.25cm,
+        title={Find $\times$1,000 Lookups},
+        xlabel={Records (\varN)},
+        xtick={1,2,3},
+        xticklabels={100, 1{,}000, 10{,}000},
+        xmin=0.75, xmax=3.38,
+        ymin=0, ymax=1.42,
+        ytick={0, 0.3, 0.6, 0.9, 1.2},
+        clip=false,
+      ]
+        \addplot[arrLine] coordinates {(1,0.1912) (2,0.6446) (3,1.2026)};
+        \addplot[bstLine] coordinates {(1,0.0541) (2,0.0826) (3,0.1152)};
+        \addplot[mapLine] coordinates {(1,0.0376) (2,0.0415) (3,0.0278)};
+
+        % Clean non-overlapping labels
+        \node[above, font=\sffamily\tiny\bfseries, color=Navy, yshift=2pt] at (axis cs:1,0.1912) {0.191};
+        \node[above left, font=\sffamily\tiny\bfseries, color=Navy, xshift=2pt, yshift=2pt] at (axis cs:2,0.6446) {0.645};
+        \node[above, font=\sffamily\tiny\bfseries, color=Navy, yshift=2pt] at (axis cs:3,1.2026) {1.203};
+        \node[above, font=\sffamily\tiny\bfseries, color=Teal, yshift=3pt] at (axis cs:3,0.1152) {0.115};
+        \node[right, font=\sffamily\tiny\bfseries, color=Coral, xshift=3pt] at (axis cs:3,0.0278) {0.028};
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.325\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[
+        clean axis,
+        width=\linewidth, height=4.25cm,
+        title={Remove $\times$100 Records},
+        xlabel={Records (\varN)},
+        xtick={1,2,3},
+        xticklabels={100, 1{,}000, 10{,}000},
+        xmin=0.75, xmax=3.38,
+        ymin=0, ymax=1.88,
+        ytick={0, 0.4, 0.8, 1.2, 1.6},
+        clip=false,
+      ]
+        \addplot[arrLine] coordinates {(1,0.0567) (2,0.2514) (3,1.6175)};
+        \addplot[bstLine] coordinates {(1,0.0216) (2,0.0111) (3,0.0156)};
+        \addplot[mapLine] coordinates {(1,0.0061) (2,0.0024) (3,0.0069)};
+
+        % Clean non-overlapping labels
+        \node[above, font=\sffamily\tiny\bfseries, color=Navy, yshift=2pt] at (axis cs:1,0.0567) {0.057};
+        \node[above left, font=\sffamily\tiny\bfseries, color=Navy, xshift=-1pt, yshift=2pt] at (axis cs:2,0.2514) {0.251};
+        \node[above, font=\sffamily\tiny\bfseries, color=Navy, yshift=2pt] at (axis cs:3,1.6175) {1.618};
+        \node[above, font=\sffamily\tiny\bfseries, color=Teal, yshift=5pt] at (axis cs:3,0.0156) {0.016};
+        \node[right, font=\sffamily\tiny\bfseries, color=Coral, xshift=3pt] at (axis cs:3,0.0069) {0.007};
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}
+
+  \vspace{0.12cm}
+  \callout[Navy]{Key Measured Takeaways at \varN\ = 10,000 (3-Run Averages)}{%
+    \textbf{Find ($\times$1,000):} Hash Map \textbf{0.0278 ms} vs BST 0.1152 ms (\textbf{4$\times$ faster}) vs Array 1.2026 ms (\textbf{43$\times$ faster}).\par
+    \textbf{Remove ($\times$100):} Hash Map \textbf{0.0069 ms} vs BST 0.0156 ms (\textbf{2.3$\times$}) vs Array 1.6175 ms (\textbf{234$\times$ faster}).%
+  }
+\end{frame}
+
+% =============================================================================
+% SLIDE 5: LIMITATIONS, MEMORY & BREAKING POINTS
+% =============================================================================
+\setslidetime{5\textendash 6 min}
+\begin{frame}{Outcome 1: Limitations, Memory \& Deliberate Break Tests}
+  \renewcommand{\arraystretch}{1.32}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.85cm} Y Y Y >{\raggedright\arraybackslash}p{2.9cm}@{}}
+    \toprule
+    \textbf{Structure} & \textbf{Measured Strength} & \textbf{Measured Weakness} & \textbf{Deliberate Break Test} & \textbf{Extra Memory} \\
+    \midrule
+    \textbf{\color{Navy}Array} &
+      Fast \bigo{1} append (0.1408 ms for 10k); cache-friendly contiguous storage. &
+      Slow \bigo{\varn} removal shifts (1.6175 ms) and \bigo{\varn} unsorted find (1.2026 ms). &
+      Filled fixed capacity (100) and inserted 101st book: \texttt{add()} returned \texttt{false}. &
+      Lowest per-item overhead; unused slots waste pre-allocated space. \\
+    \textbf{\color{Teal}Binary Search Tree} &
+      Fast \bigo{log \varn} avg find (0.1152 ms) and built-in sorted in-order display. &
+      Higher insert cost (0.8624 ms); degrades to \bigo{\varn} when fed sorted keys. &
+      Inserted 10,000 ascending keys: height jumped \textbf{30 $\to$ 10,000}; find slowed \textbf{0.0926 $\to$ 16.60 ms}. &
+      High: each record needs a Node object + 2 child pointers ($\sim$24\textendash 32 B/item). \\
+    \textbf{\color{Coral}Hash Map} &
+      Near-instant \bigo{1} find (0.0278 ms) and \bigo{1} removal (0.0069 ms). &
+      Unordered iteration; degrades to \bigo{\varn} under severe hash collisions. &
+      Inserted 10,000 multiples of 20,011: max chain \textbf{1 $\to$ 10,000}; find slowed \textbf{0.0296 $\to$ 8.48 ms}. &
+      Highest: 20,011-slot bucket array (load $\approx$ 0.5) plus linked \texttt{Entry} nodes. \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{0.30cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.315\textwidth}
+      \kpistrip[Navy]{ARRAY BREAK TEST}{101st Record Rejected}
+    \end{column}
+    \hfill
+    \begin{column}{0.315\textwidth}
+      \kpistrip[Teal]{BST SKEW BREAK TEST}{179$\times$ Slower Lookup}
+    \end{column}
+    \hfill
+    \begin{column}{0.315\textwidth}
+      \kpistrip[Coral]{HASH COLLISION TEST}{287$\times$ Slower Lookup}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 6: SEARCHING COMPARISON (VECTOR PGFPLOTS)
+% =============================================================================
+\setslidetime{6\textendash 7.5 min}
+\begin{frame}{Outcome 2: Searching Comparison (Linear vs Binary)}
+  % Shared clean legend centered above both charts
+  \begin{center}
+    \begin{tikzpicture}[baseline=-0.3ex]
+      \fill[Coral] (0,0) rectangle (0.34,0.16);
+    \end{tikzpicture}\hspace{4pt}{\footnotesize\bfseries Linear Search}%
+    \hspace{0.95cm}%
+    \begin{tikzpicture}[baseline=-0.3ex]
+      \fill[Teal] (0,0) rectangle (0.34,0.16);
+    \end{tikzpicture}\hspace{4pt}{\footnotesize\bfseries Binary Search}
+  \end{center}
+  \vspace{-0.22cm}
+
+  \noindent\begin{minipage}[b]{0.50\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[
+        clean axis,
+        scale only axis,
+        ybar=3pt,
+        bar width=11pt,
+        width=5.45cm, height=2.45cm,
+        title={At \varN\ = 10,000 Records (4 Test Cases)},
+        ylabel={Comparisons (log scale)},
+        xlabel={Target Position},
+        ymode=log,
+        log origin=infty,
+        ymin=0.5, ymax=42000,
+        ytick={1, 10, 100, 1000, 10000},
+        yticklabels={1, 10, 100, 1k, 10k},
+        symbolic x coords={First, Middle, Last, Not Found},
+        xtick=data,
+        enlarge x limits=0.18,
+        nodes near coords,
+        nodes near coords style={font=\sffamily\tiny\bfseries, color=Ink, yshift=1pt},
+        point meta=explicit symbolic,
+      ]
+        \addplot[fill=Coral, draw=none] coordinates {
+          (First,1) [1]
+          (Middle,5001) [5{,}001]
+          (Last,10000) [10{,}000]
+          (Not Found,10000) [10{,}000]
+        };
+        \addplot[fill=Teal, draw=none] coordinates {
+          (First,13) [13]
+          (Middle,13) [13]
+          (Last,14) [14]
+          (Not Found,14) [14]
+        };
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.47\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[
+        clean axis,
+        scale only axis,
+        width=5.15cm, height=2.45cm,
+        title={Worst-Case Scaling (Not Found)},
+        ylabel={Comparisons (log scale)},
+        xlabel={Records (\varN)},
+        ymode=log,
+        ymin=1, ymax=42000,
+        ytick={1, 10, 100, 1000, 10000},
+        yticklabels={1, 10, 100, 1k, 10k},
+        xtick={1,2,3},
+        xticklabels={100, 1{,}000, 10{,}000},
+        xmin=0.7, xmax=3.3,
+        clip=false,
+      ]
+        \addplot[color=Coral, mark=*, mark size=2.3pt, mark options={fill=Coral}]
+          coordinates {(1,100) (2,1000) (3,10000)};
+        \addplot[color=Teal, mark=square*, mark size=2.2pt, mark options={fill=Teal}]
+          coordinates {(1,7) (2,10) (3,14)};
+
+        \node[above, font=\sffamily\tiny\bfseries, color=Coral, yshift=3pt] at (axis cs:1,100) {100};
+        \node[above, font=\sffamily\tiny\bfseries, color=Coral, yshift=3pt] at (axis cs:2,1000) {1{,}000};
+        \node[above, font=\sffamily\tiny\bfseries, color=Coral, yshift=3pt] at (axis cs:3,10000) {10{,}000};
+
+        \node[above, font=\sffamily\tiny\bfseries, color=Teal, yshift=3pt] at (axis cs:1,7) {7};
+        \node[above, font=\sffamily\tiny\bfseries, color=Teal, yshift=3pt] at (axis cs:2,10) {10};
+        \node[above, font=\sffamily\tiny\bfseries, color=Teal, yshift=3pt] at (axis cs:3,14) {14};
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}
+
+  \vspace{0.05cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \callout[Teal]{Comparison Result at \varN\ = 10,000}{%
+        Binary Search checks at most \textbf{14 records} vs up to \textbf{10,000} for Linear Search (\textbf{714$\times$ fewer}). Only exception: index 0 takes 1 check for Linear vs 13 for Binary.%
+      }
+    \end{column}
+    \hfill
+    \begin{column}{0.485\textwidth}
+      \callout[Navy]{Prerequisite \& Upfront Cost}{%
+        Catalogue must be sorted by book number (verified by \texttt{Searching.isSorted()}). Sorting costs \bigo{\varn\ log \varn} upfront via Merge Sort, paying off across many desk lookups.%
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 7: SORTING RACE (VECTOR PGFPLOTS, UNIFIED LOG SCALE)
+% =============================================================================
+\setslidetime{7.5\textendash 9 min}
+\begin{frame}{Outcome 2: Sorting Race (Insertion Sort vs Merge Sort)}
+  % Shared clean legend centered above all three plots (guaranteed zero overlap)
+  \begin{center}
+    \begin{tikzpicture}[baseline=-0.3ex]
+      \fill[Coral] (0,0) rectangle (0.34,0.16);
+    \end{tikzpicture}\hspace{4pt}{\footnotesize\bfseries Insertion Sort \textemdash\ \bigo{\varn\textsuperscript{2}} avg/worst, \bigo{\varn} best}%
+    \hspace{0.85cm}%
+    \begin{tikzpicture}[baseline=-0.3ex]
+      \fill[Navy] (0,0) rectangle (0.34,0.16);
+    \end{tikzpicture}\hspace{4pt}{\footnotesize\bfseries Merge Sort \textemdash\ \bigo{\varn\ log \varn} guaranteed}
+  \end{center}
+  \vspace{-0.22cm}
+
+  % Three unified-scale log bar charts so all N values and orders are honestly comparable
+  \noindent\begin{minipage}[t]{0.335\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[
+        clean axis,
+        ybar=2pt,
+        bar width=8.5pt,
+        width=\linewidth, height=4.00cm,
+        title={Random Data},
+        ylabel={Avg Time (ms, log scale)},
+        xlabel={Records (\varN)},
+        ymode=log,
+        log origin=infty,
+        ymin=0.0004, ymax=140,
+        ytick={0.001, 0.01, 0.1, 1, 10, 100},
+        yticklabels={0.001, 0.01, 0.1, 1, 10, 100},
+        symbolic x coords={100, 1k, 10k},
+        xtick=data,
+        enlarge x limits=0.26,
+        nodes near coords,
+        nodes near coords style={font=\sffamily\fontsize{5.5}{6}\selectfont\bfseries, color=Ink, yshift=1pt},
+        point meta=explicit symbolic,
+      ]
+        \addplot[fill=Coral, draw=none] coordinates {
+          (100,0.0490) [.049]
+          (1k,0.9872) [.987]
+          (10k,18.2564) [18.3]
+        };
+        \addplot[fill=Navy, draw=none] coordinates {
+          (100,0.0184) [.018]
+          (1k,0.1322) [.132]
+          (10k,2.3352) [2.34]
+        };
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.315\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[
+        clean axis,
+        ybar=2pt,
+        bar width=8.5pt,
+        width=\linewidth, height=4.00cm,
+        title={Already Sorted},
+        xlabel={Records (\varN)},
+        ymode=log,
+        log origin=infty,
+        ymin=0.0004, ymax=140,
+        ytick={0.001, 0.01, 0.1, 1, 10, 100},
+        yticklabels={},
+        symbolic x coords={100, 1k, 10k},
+        xtick=data,
+        enlarge x limits=0.26,
+        nodes near coords,
+        nodes near coords style={font=\sffamily\fontsize{5.5}{6}\selectfont\bfseries, color=Ink, yshift=1pt},
+        point meta=explicit symbolic,
+      ]
+        \addplot[fill=Coral, draw=none] coordinates {
+          (100,0.0007) [.001]
+          (1k,0.0327) [.033]
+          (10k,0.0140) [.014]
+        };
+        \addplot[fill=Navy, draw=none] coordinates {
+          (100,0.0092) [.009]
+          (1k,0.0706) [.071]
+          (10k,0.3824) [.382]
+        };
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.315\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[
+        clean axis,
+        ybar=2pt,
+        bar width=8.5pt,
+        width=\linewidth, height=4.00cm,
+        title={Reverse Sorted},
+        xlabel={Records (\varN)},
+        ymode=log,
+        log origin=infty,
+        ymin=0.0004, ymax=140,
+        ytick={0.001, 0.01, 0.1, 1, 10, 100},
+        yticklabels={},
+        symbolic x coords={100, 1k, 10k},
+        xtick=data,
+        enlarge x limits=0.26,
+        nodes near coords,
+        nodes near coords style={font=\sffamily\fontsize{5.5}{6}\selectfont\bfseries, color=Ink, yshift=1pt},
+        point meta=explicit symbolic,
+      ]
+        \addplot[fill=Coral, draw=none] coordinates {
+          (100,0.0319) [.032]
+          (1k,0.4995) [.500]
+          (10k,36.5426) [36.5]
+        };
+        \addplot[fill=Navy, draw=none] coordinates {
+          (100,0.0096) [.010]
+          (1k,0.2679) [.268]
+          (10k,0.3487) [.349]
+        };
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}
+
+  \vspace{0.08cm}
+  \callout[Navy]{Verified Results at \varN\ = 10,000 (Insertion Sort vs Merge Sort \textemdash\ Every Run \texttt{isSorted() = true})}{%
+    \textbf{Random:} 18.26 ms (24.9M comps) vs \textbf{2.34 ms} (120k comps) \;\textbullet\;
+    \textbf{Sorted:} \textbf{0.014 ms} (10k comps) vs 0.382 ms (69k comps)\par
+    \textbf{Reverse:} 36.54 ms (50.0M comps) vs \textbf{0.349 ms} (64.6k comps \textemdash\ Merge Sort is \textbf{105$\times$ faster}).%
+  }
+\end{frame}
+
+% =============================================================================
+% SLIDE 8: FINAL RECOMMENDATION
+% =============================================================================
+\setslidetime{9\textendash 11 min}
+\begin{frame}{Final Recommendation for Riverside Library}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.315\textwidth}
+      \kpistrip[Coral]{DATA STRUCTURE}{Hash Map}
+      \vspace{0.14cm}
+      \begin{itemize}\setlength{\itemsep}{3pt}\footnotesize\raggedright
+        \item \textbf{Fastest lookup} at 10k books: \textbf{0.0278 ms} for 1,000 finds (\textbf{43$\times$} faster than Array, \textbf{4$\times$} vs BST).
+        \item \textbf{Fastest removal} of lost books: \textbf{0.0069 ms} for 100 removes (\textbf{234$\times$} faster than Array).
+        \item Directly matches the library's \#1 daily front-desk task.
+      \end{itemize}
+    \end{column}
+    \hfill
+    \begin{column}{0.315\textwidth}
+      \kpistrip[Teal]{SEARCH ALGORITHM}{Binary Search}
+      \vspace{0.14cm}
+      \begin{itemize}\setlength{\itemsep}{3pt}\footnotesize\raggedright
+        \item Best choice on \textbf{sorted catalogue exports} and shelf-audit lists.
+        \item At \varN\ = 10,000, finds or rejects any book in at most \textbf{14 comparisons} vs up to 10,000 for Linear Search (\textbf{714$\times$ fewer}).
+      \end{itemize}
+    \end{column}
+    \hfill
+    \begin{column}{0.315\textwidth}
+      \kpistrip[Navy]{SORT ALGORITHM}{Merge Sort}
+      \vspace{0.14cm}
+      \begin{itemize}\setlength{\itemsep}{3pt}\footnotesize\raggedright
+        \item Guaranteed \bigo{\varn\ log \varn} speed across every input order.
+        \item \textbf{0.3487 ms} on 10,000 reverse-ordered books vs 36.5426 ms for Insertion Sort (\textbf{$>$100$\times$ faster}).
+        \item Eliminates quadratic stalls on messy imports.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.24cm}
+  \callout[Coral]{When This Recommendation Stops Being Best}{%
+    If Riverside Library needs \textbf{frequent sorted range queries} (e.g.\ all books between \texttt{\#2000} and \texttt{\#3000}) or scales beyond single-machine RAM to millions of records across branches, switch from an in-memory Hash Map to a \textbf{balanced tree (AVL / Red-Black)} or a \textbf{disk-backed B-Tree database index}.%
+  }
+\end{frame}
+
+% =============================================================================
+% SLIDE 9: PREDICTION VS REALITY & WHAT WE LEARNED
+% =============================================================================
+\setslidetime{11\textendash 12 min}
+\begin{frame}{Prediction vs Reality \& What We Learned}
+  \vspace{0.05cm}
+  \callout[Navy]{1. One Surprise Explained (Prediction vs Reality)}{%
+    Insertion Sort beat Merge Sort on 10,000 \textbf{already-sorted} books (\textbf{0.0140 ms} vs 0.3824 ms). Insertion Sort checks each adjacent pair once and exits immediately (\textbf{9,999 comparisons}, \bigo{\varn}), whereas Merge Sort still splits and merges every subarray (\textbf{69,008 comparisons}, \bigo{\varn\ log \varn}).%
+  }
+  \vspace{0.26cm}
+  \callout[Coral]{2. One Mistake We Fixed}{%
+    Our first draft of \texttt{BookBST} used recursive \texttt{add()} and \texttt{find()}, which risked \texttt{StackOverflowError} when inserting 10,000 sequential book numbers. Converting both methods to \textbf{iterative loops} let us safely measure the height-10,000 skew and exact \textbf{179$\times$} slowdown.%
+  }
+  \vspace{0.26cm}
+  \callout[Teal]{3. One Thing We Would Do Differently}{%
+    Add \textbf{automatic load-factor resizing} (rehashing at load factor 0.75) to \texttt{BookHashMap} so bucket capacity grows dynamically with the library catalogue instead of requiring a fixed bucket count upfront.%
+  }
+\end{frame}
+
+% =============================================================================
+% SLIDE 10: QUESTIONS & REHEARSAL READINESS
+% =============================================================================
+\setslidetime{12\textendash 15 min}
+\begin{frame}{Questions for Group 1 \textemdash\ Presentation Plan}
+  \renewcommand{\arraystretch}{1.36}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}p{2.2cm} Y p{4.8cm}@{}}
+    \toprule
+    \textbf{Time Slot} & \textbf{Section} & \textbf{Lead Speaker} \\
+    \midrule
+    0\textendash 1 min & Who we are \& most frequent library action & Member 1 (Team Lead) \\
+    1\textendash 3 min & What we built + live 10-record Java run & Member 2 (Structure Builder 1) \\
+    3\textendash 6 min & Predictions, timing charts, limitations \& break tests & Member 5 \& Member 3 \\
+    6\textendash 9 min & Searching comparison counts \& sorting race & Member 4 (Algorithm Builder) \\
+    9\textendash 11 min & One-slide recommendation \& breaking point & Member 1 (Team Lead) \\
+    11\textendash 12 min & What we learned (surprise, fix, improvement) & Member 5 (Tester \& Record Keeper) \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{0.44cm}
+  \callout[Navy]{Thank You \textemdash\ Ready for Questions (12\textendash 15 min)}{%
+    Rehearsed twice with a timer inside 12 minutes. Every group member reviewed all Java source files (\texttt{code/}) and is prepared to answer questions on any data structure, algorithm, or benchmark result.%
+  }
+\end{frame}
+
+\end{document}

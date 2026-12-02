@@ -1,0 +1,47 @@
+{
+  "group": 1,
+  "organisation": "Riverside Library",
+  "structures": ["Array", "Binary Search Tree", "Hash Map"],
+  "simpleSort": "Insertion Sort",
+  "fastSort": "Merge Sort",
+  "sizes": [100, 1000, 10000],
+  "dsTimings": {
+    "Array": {
+      "add": {"100": {"runs": [0.0119, 0.0089, 0.0093], "avg": 0.0100}, "1000": {"runs": [0.0975, 0.0936, 0.0987], "avg": 0.0966}, "10000": {"runs": [1.0284, 1.0190, 1.0345], "avg": 1.0273}},
+      "find1000": {"100": {"runs": [4.2387, 3.9407, 4.1081], "avg": 4.0958}, "1000": {"runs": [42.3215, 43.2111, 44.0742], "avg": 43.2023}, "10000": {"runs": [314.2812, 311.1128, 315.4147], "avg": 313.6029}},
+      "remove100": {"100": {"runs": [0.0850, 0.0888, 0.0883], "avg": 0.0874}, "1000": {"runs": [4.4766, 4.7052, 5.0618], "avg": 4.7479}, "10000": {"runs": [52.3049, 52.1656, 52.9910], "avg": 52.4872}}
+    },
+    "Binary Search Tree": {
+      "add": {"100": {"runs": [0.1146, 0.1046, 0.1227], "avg": 0.1139}, "1000": {"runs": [2.1898, 1.9600, 2.1512], "avg": 2.1003}, "10000": {"runs": [29.3571, 30.8036, 31.2699], "avg": 30.4769}},
+      "find1000": {"100": {"runs": [0.8510, 0.7005, 0.7609], "avg": 0.7708}, "1000": {"runs": [1.2752, 1.1891, 1.3167], "avg": 1.2604}, "10000": {"runs": [1.6476, 1.7041, 1.7771], "avg": 1.7096}},
+      "remove100": {"100": {"runs": [0.0800, 0.0648, 0.0757], "avg": 0.0735}, "1000": {"runs": [0.1954, 0.1882, 0.2120], "avg": 0.1985}, "10000": {"runs": [0.2787, 0.2953, 0.3102], "avg": 0.2947}}
+    },
+    "Hash Map": {
+      "add": {"100": {"runs": [0.0394, 0.0378, 0.0374], "avg": 0.0382}, "1000": {"runs": [0.6812, 0.4217, 0.4374], "avg": 0.5134}, "10000": {"runs": [4.4975, 4.3740, 4.3645], "avg": 4.4120}},
+      "find1000": {"100": {"runs": [0.3772, 0.2222, 0.2265], "avg": 0.2753}, "1000": {"runs": [0.2707, 0.2587, 0.2734], "avg": 0.2676}, "10000": {"runs": [0.3026, 0.4061, 0.2809], "avg": 0.3299}},
+      "remove100": {"100": {"runs": [0.0171, 0.0162, 0.0158], "avg": 0.0164}, "1000": {"runs": [0.0194, 0.0189, 0.0201], "avg": 0.0195}, "10000": {"runs": [0.0228, 0.0203, 0.0212], "avg": 0.0215}}
+    }
+  },
+  "breakTests": {
+    "arrayCapacity": 100, "arrayAdded": 100, "array101stSucceeded": false,
+    "bstNormalHeight": 30, "bstNormalFindMs": 1.7685, "bstSkewedHeight": 10000, "bstSkewedFindMs": 512.3990,
+    "hashNormalMaxChain": 1, "hashNormalFindMs": 0.3858, "hashCollisionMaxChain": 10000, "hashCollisionFindMs": 31.6384
+  },
+  "searching": {
+    "100": {"first": {"linear": 1, "binary": 6}, "middle": {"linear": 51, "binary": 6}, "last": {"linear": 100, "binary": 7}, "not_found": {"linear": 100, "binary": 7}},
+    "1000": {"first": {"linear": 1, "binary": 9}, "middle": {"linear": 501, "binary": 9}, "last": {"linear": 1000, "binary": 10}, "not_found": {"linear": 1000, "binary": 10}},
+    "10000": {"first": {"linear": 1, "binary": 13}, "middle": {"linear": 5001, "binary": 13}, "last": {"linear": 10000, "binary": 14}, "not_found": {"linear": 10000, "binary": 14}}
+  },
+  "sorting": {
+    "Insertion Sort": {
+      "random": {"100": {"avgMs": 0.5018, "comparisons": 2464, "verified": true}, "1000": {"avgMs": 42.8598, "comparisons": 245413, "verified": true}, "10000": {"avgMs": 4364.4961, "comparisons": 24904058, "verified": true}},
+      "sorted": {"100": {"avgMs": 0.0182, "comparisons": 99, "verified": true}, "1000": {"avgMs": 0.1801, "comparisons": 999, "verified": true}, "10000": {"avgMs": 1.7766, "comparisons": 9999, "verified": true}},
+      "reverse": {"100": {"avgMs": 0.9044, "comparisons": 4950, "verified": true}, "1000": {"avgMs": 88.9513, "comparisons": 499500, "verified": true}, "10000": {"avgMs": 8370.8288, "comparisons": 49995000, "verified": true}}
+    },
+    "Merge Sort": {
+      "random": {"100": {"avgMs": 0.1415, "comparisons": 551, "verified": true}, "1000": {"avgMs": 2.0702, "comparisons": 8717, "verified": true}, "10000": {"avgMs": 26.5430, "comparisons": 120488, "verified": true}},
+      "sorted": {"100": {"avgMs": 0.1063, "comparisons": 356, "verified": true}, "1000": {"avgMs": 1.3423, "comparisons": 5044, "verified": true}, "10000": {"avgMs": 16.7541, "comparisons": 69008, "verified": true}},
+      "reverse": {"100": {"avgMs": 0.1007, "comparisons": 316, "verified": true}, "1000": {"avgMs": 1.4245, "comparisons": 4932, "verified": true}, "10000": {"avgMs": 16.0579, "comparisons": 64608, "verified": true}}
+    }
+  }
+}

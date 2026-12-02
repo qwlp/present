@@ -1,0 +1,43 @@
+# Java compiled artifacts
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# Python & Manim
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+media/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+
+# Office temporary / lock files
+~$*.docx
+~$*.xlsx
+~$*.pptx
+.~lock.*#
+
+# Debugger, IDE & OS files
+.jf/
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
