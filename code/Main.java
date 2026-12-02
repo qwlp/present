@@ -1,4 +1,4 @@
-// Authors: Member 5 (Tester and Record Keeper), Member 1 (Team Lead)
+// Authors: Sokpiseth Thin, Panya Phal, Phirom Sean
 // Group 1: Riverside Library
 // Runs Step 4 correctness tests, Step 5 timing benchmarks, Step 6 break tests,
 // Step 7 searching comparison tests, and Step 8 sorting race benchmarks.

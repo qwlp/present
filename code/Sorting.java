@@ -1,4 +1,4 @@
-// Authors: Member 4 (Algorithm Builder), Member 1 (Team Lead)
+// Authors: Phirom Sean
 // Group 1: Riverside Library
 // Sorting algorithms built from scratch: Insertion Sort (simple) and Merge Sort (faster).
 

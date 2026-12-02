@@ -1,3 +1,7 @@
+// Authors: Sokpiseth Thin, Panya Phal, Phirom Sean
+// Group 1: Riverside Library
+// Short live debugger demonstration for data structures, searching, and sorting.
+
 public class Demo {
 
     public static void main(String[] args) {

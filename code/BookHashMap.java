@@ -1,4 +1,4 @@
-// Authors: Member 2 (Structure Builder 1), Member 3 (Structure Builder 2)
+// Authors: Panya Phal
 // Group 1: Riverside Library
 // Data Structure 3: Separate-Chaining Hash Map built from scratch.
 

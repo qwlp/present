@@ -1,4 +1,4 @@
-// Authors: Member 4 (Algorithm Builder), Member 5 (Tester and Record Keeper)
+// Authors: Phirom Sean
 // Group 1: Riverside Library
 // Searching algorithms built from scratch with comparison counters.
 

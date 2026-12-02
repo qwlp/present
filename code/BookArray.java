@@ -1,4 +1,4 @@
-// Authors: Member 2 (Structure Builder 1), Member 1 (Team Lead)
+// Authors: Sokpiseth Thin
 // Group 1: Riverside Library
 // Data Structure 1: Fixed-capacity Array built from scratch.
 

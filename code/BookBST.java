@@ -1,4 +1,4 @@
-// Authors: Member 3 (Structure Builder 2), Member 1 (Team Lead)
+// Authors: Panya Phal
 // Group 1: Riverside Library
 // Data Structure 2: Binary Search Tree (BST) built from scratch.
 

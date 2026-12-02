@@ -1,4 +1,4 @@
-// Authors: Member 1 (Team Lead), Member 2 (Structure Builder 1), Member 3 (Structure Builder 2)
+// Authors: Sokpiseth Thin, Panya Phal, Phirom Sean
 // Group 1: Riverside Library
 
 public class Book {
