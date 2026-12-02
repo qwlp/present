@@ -57,20 +57,14 @@ def subtitle(text, h_mob, color=DIM):
 # -----------------------------------------------------------------------------
 class Slide01Cover(Scene):
     def construct(self):
-        title = T("Riverside Library", size=64, color=FG, weight=BOLD).shift(UP * 0.85)
-        rule = Line(LEFT * 3.0, RIGHT * 3.0, color=ACCENT, stroke_width=2.2).next_to(title, DOWN, buff=0.35)
-        sub = T("The Right Tool for the Job", size=32, color=ACCENT).next_to(rule, DOWN, buff=0.35)
-        context = T(
-            "Benchmarking Java Data Structures & Algorithms from 100 to 10,000 Books",
-            size=19, color=DIM,
-        ).next_to(sub, DOWN, buff=0.24)
+        title = T("Riverside Library", size=68, color=FG, weight=BOLD).shift(UP * 0.45)
         meta1 = T("Group 1, CTEC2711 Data Structures and Algorithms", size=19, color=DIM)
         meta2 = T("De Montfort University Cambodia", size=18, color=DIM)
         members = T("Sokpiseth Thin, Panya Phal, Phirom Sean", size=18, color=FG)
-        meta = VGroup(meta1, meta2, members).arrange(DOWN, buff=0.10).to_edge(DOWN, buff=0.58)
+        meta = VGroup(meta1, meta2, members).arrange(DOWN, buff=0.10).to_edge(DOWN, buff=0.65)
 
         self.play(Write(title), run_time=0.9)
-        self.play(Create(rule), FadeIn(sub, context, shift=UP * 0.15), FadeIn(meta), run_time=0.7)
+        self.play(FadeIn(meta, shift=UP * 0.15), run_time=0.7)
         self.wait(1.5)
 
 
@@ -332,15 +326,19 @@ class Slide05Benchmarks(Scene):
                 x_length=4.75,
                 y_length=3.20,
                 axis_config={"color": LINE_COL, "stroke_width": 1.8, "include_tip": False, "tick_size": 0.06},
+                x_axis_config={"include_ticks": False},
             ).move_to([cx, -0.22, 0])
 
             ctitle = T(title_str, size=21, color=FG, weight=BOLD).next_to(ax, UP, buff=0.24)
             xlabels = VGroup(
-                T("100", size=15, color=DIM).next_to(ax.c2p(1, 0), DOWN, buff=0.14),
-                T("1,000", size=15, color=DIM).next_to(ax.c2p(2, 0), DOWN, buff=0.14),
-                T("10,000", size=15, color=DIM).next_to(ax.c2p(3, 0), DOWN, buff=0.14),
                 T("Catalogue Size (log scale)", size=14, color=DIM).next_to(ax.c2p(2, 0), DOWN, buff=0.46),
             )
+            for xi, lbl_s in [(1, "100"), (2, "1,000"), (3, "10,000")]:
+                pt = ax.c2p(xi, 0)
+                xlabels.add(
+                    Line(pt + DOWN * 0.06, pt + UP * 0.06, color=LINE_COL, stroke_width=1.8),
+                    T(lbl_s, size=15, color=DIM).next_to(pt, DOWN, buff=0.16),
+                )
             ylabels = VGroup()
             yv = 0.0
             while yv <= y_max + 1e-6:
@@ -371,16 +369,20 @@ class Slide05Benchmarks(Scene):
                 x_length=4.75,
                 y_length=3.20,
                 axis_config={"color": LINE_COL, "stroke_width": 1.8, "include_tip": False, "tick_size": 0.06},
+                x_axis_config={"include_ticks": False},
                 y_axis_config={"include_ticks": False},
             ).move_to([cx, -0.22, 0])
 
             ctitle = T(title_str, size=21, color=FG, weight=BOLD).next_to(ax, UP, buff=0.24)
             xlabels = VGroup(
-                T("100", size=15, color=DIM).next_to(ax.c2p(1, 0), DOWN, buff=0.14),
-                T("1,000", size=15, color=DIM).next_to(ax.c2p(2, 0), DOWN, buff=0.14),
-                T("10,000", size=15, color=DIM).next_to(ax.c2p(3, 0), DOWN, buff=0.14),
                 T("Catalogue Size (log scale)", size=14, color=DIM).next_to(ax.c2p(2, 0), DOWN, buff=0.46),
             )
+            for xi, lbl_s in [(1, "100"), (2, "1,000"), (3, "10,000")]:
+                pt = ax.c2p(xi, 0)
+                xlabels.add(
+                    Line(pt + DOWN * 0.06, pt + UP * 0.06, color=LINE_COL, stroke_width=1.8),
+                    T(lbl_s, size=15, color=DIM).next_to(pt, DOWN, buff=0.16),
+                )
             ylabels = VGroup()
             for val_str, log_v in [("0.01", -2.0), ("0.1", -1.0), ("1.0", 0.0)]:
                 pt = ax.c2p(0.8, log_v + y_shift)
