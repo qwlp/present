@@ -10,7 +10,7 @@ SCENES = [
     "Slide01Cover", "Slide02Problem", "Slide03Structures", "Slide04LookupRace",
     "Slide05Benchmarks", "Slide06BreakTests", "Slide07SearchRace", "Slide08SortingRace",
     "Slide08aTimSortWildcard", "Slide08bTimSortRuns", "Slide08cTimSortStability",
-    "Slide08dTimSortBenchmarks", "Slide09Recommendation", "Slide10LearnedQA", "Slide11ThankYouTim",
+    "Slide08dTimSortBenchmarks", "Slide08eLiveDemo", "Slide09Recommendation", "Slide10LearnedQA", "Slide11ThankYouTim",
 ]
 
 
@@ -41,7 +41,7 @@ def main():
         ], check=True)
     if args.review:
         args.review.mkdir(parents=True, exist_ok=True)
-        for name in SCENES[8:12] + [SCENES[-1]]:
+        for name in SCENES[8:13] + [SCENES[-1]]:
             duration = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(ROOT / "slides" / f"{name}.mp4")], text=True))
             subprocess.run([
                 "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i",
@@ -49,7 +49,7 @@ def main():
                 f"fps={7 / duration},scale=640:-1,tile=4x2:padding=8:margin=8:color=black",
                 "-frames:v", "1", str(args.review / f"{name}.png"),
             ], check=True)
-    print("Packaged all 15 Manim slides and the combined MP4.")
+    print(f"Packaged all {len(SCENES)} Manim slides and the combined MP4.")
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 Live deck: https://qwlp.github.io/present/
 
-All fifteen slides are Manim-rendered 3840 × 2160 videos at 30 fps. The original black canvas, Latin Modern font, layout helpers, colors, and minimal video player are shared throughout. The four TimSort wildcard scenes follow the sorting race. They demonstrate binary insertion, natural runs and merging, stable sorting, and measured comparisons across four input orders. The final slide thanks Tim Peters and includes his photograph from the PyCon US Blog.
+All sixteen slides are Manim-rendered 3840 × 2160 videos at 30 fps. The original black canvas, Latin Modern font, layout helpers, colors, and minimal video player are shared throughout. The four TimSort wildcard scenes follow the sorting race. They demonstrate binary insertion, natural runs and merging, stable sorting, and measured comparisons across four input orders. A live debugger demo section follows the wildcard (slide 13); run `Demo` using the instructions in [code/DEMO.md](code/DEMO.md). The final slide thanks Tim Peters and includes his photograph from the PyCon US Blog.
 
 Click to advance; click the left edge to go back. Left/Right changes slides, R replays, and F enters fullscreen. Swipe navigation and Home/End are supported. Direct links `#slide-9` through `#slide-12` open the wildcard section. Each animation plays automatically and holds its final frame.
 

@@ -762,6 +762,45 @@ class Slide08dTimSortBenchmarks(Scene):
 # -----------------------------------------------------------------------------
 # SLIDE 9: FINAL RECOMMENDATION
 # -----------------------------------------------------------------------------
+class Slide08eLiveDemo(Scene):
+    def construct(self):
+        self.play(FadeIn(header("Live Demo: Inside the Debugger")), run_time=0.4)
+        subtitle = T("Ten books. Real code. Watch each operation.", size=23, color=DIM).move_to([0, 2.35, 0])
+        self.play(FadeIn(subtitle), run_time=0.4)
+        centers = [-4.35, 0, 4.35]
+        panels = VGroup()
+        for x, title, line1, line2 in [
+            (centers[0], "Structures", "Add, find, remove", "Array, BST and Hash Map"),
+            (centers[1], "Search and Sort", "Compare the work", "Linear, Binary, Insertion, Merge"),
+            (centers[2], "TimSort and Limits", "Runs and stable order", "Overflow, skew and collisions"),
+        ]:
+            bg = tile(4.05, 2.70).move_to([x, 0.40, 0])
+            title_text = T(title, size=24, color=ACCENT, weight=BOLD).move_to([x, 1.30, 0])
+            main_text = T(line1, size=20, color=FG).move_to([x, -0.30, 0])
+            detail_text = T(line2, size=16, color=DIM).move_to([x, -0.68, 0])
+            panels.add(VGroup(bg, title_text, main_text, detail_text))
+        self.play(LaggedStart(*[FadeIn(p, shift=UP*0.15) for p in panels], lag_ratio=0.15), run_time=0.8)
+        records = VGroup(*[
+            VGroup(tile(0.74,0.48,BG_TILE_HI),T(str(value),size=17))
+            for value in [105,104,110]
+        ]).arrange(RIGHT,buff=0.12).move_to([centers[0],0.45,0])
+        sort_bars = {}
+        sort_xs = [-0.75,0,0.75]
+        for i,value in enumerate([3,1,2]):
+            height=0.22*value
+            sort_bars[value]=tile(0.45,height,ACCENT).move_to([sort_xs[i],0.10+height/2,0])
+        chain = VGroup(*[VGroup(tile(0.60,0.48,BG_TILE_HI),T(letter,size=18,color=ACCENT)) for letter in ["B","E","H"]]).arrange(RIGHT,buff=0.25).move_to([centers[2],0.45,0])
+        self.play(FadeIn(records,chain),*[GrowFromEdge(b,DOWN) for b in sort_bars.values()],run_time=0.5)
+        self.play(records[1][0].animate.set_fill(ACCENT),records[1][1].animate.set_color(BLACK),*[b.animate.set_x(sort_xs[value-1]) for value,b in sort_bars.items()],run_time=0.8)
+        flow = VGroup(*[T(label,size=22,color=FG) for label in ["Breakpoint","Step into","Inspect variables"]]).arrange(RIGHT,buff=1.25).move_to([0,-1.75,0])
+        arrows=VGroup(*[Arrow(flow[i].get_right(),flow[i+1].get_left(),buff=0.15,color=LINE_COL,stroke_width=2,max_tip_length_to_length_ratio=0.22) for i in range(2)])
+        self.play(FadeIn(flow),Create(arrows),run_time=0.6)
+        filename=T("Demo.java",size=25,color=ACCENT,weight=BOLD).move_to([0,-2.65,0])
+        footer=T("Set a breakpoint. Step through the actual implementation.",size=19,color=DIM).to_edge(DOWN,buff=0.42)
+        self.play(FadeIn(filename,footer),run_time=0.4)
+        self.wait(2.0)
+
+
 class Slide09Recommendation(Scene):
     def construct(self):
         h = header("Our Recommendation for Riverside Library")
