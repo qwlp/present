@@ -1,35 +1,52 @@
 # Live debugger demo
 
-Compile with debug symbols, then run:
+Compile with debug symbols:
 
 ```sh
 mkdir -p /tmp/library-demo
 javac -g -d /tmp/library-demo code/*.java
+```
+
+Run once before presenting:
+
+```sh
 java -cp /tmp/library-demo Demo
 ```
 
-For an IDE, open `code/Demo.java`, set a method breakpoint on `Demo.checkpoint`, and start **Debug Demo.main**. At each stop, select the caller (`structures`, `searching`, etc.) in the call stack to see its local variables. Use Step Out to return to that caller, then Step Into on an operation you want to explain. Resume to reach the next checkpoint.
+It should finish with **All demo checks passed.**
 
-| Section | Inspect or step into |
+## Presenting in an IDE
+
+Open `Demo.java` and start **Debug Demo.main**.
+
+Set a breakpoint on the print line inside `checkpoint`.
+
+At each stop, select the calling method in the call stack to inspect its variables. Step out of `checkpoint`, then step into the operation you want to explain.
+
+| Method | What to show |
 | --- | --- |
-| Structures loaded | `array.items`, `bst.root`, `hash.buckets`; add/find/display |
-| Book #105 removed | Array shifts, BST successor for a root with two children, hash removal; sizes are 9 |
-| Search result | `target`, `linear`, `binary`; first/middle/last/missing cases |
-| Sort complete | `order`, `insertion`, `merge`, and both comparison counts |
-| Limits | `small`, `overflowRejected`, BST heights 4/10, hash chains 1/10 |
+| `showStructures` | `bookArray`, `bookTree`, `bookMap`; add, find, display, remove |
+| `showSearching` | `target`, `linearResult`, `binaryResult`; compare their counts |
+| `compareSorts` | `inputOrder`, `insertionBooks`, `mergeBooks`; compare the results |
+| `showArrayLimit` | `smallArray`, `thirdBookAdded`, `booksStored` |
+| `showTreeLimit` | `mixedTree`, `sortedTree`, and their heights: 4 versus 10 |
+| `showHashCollisions` | `spreadMap`, `collisionMap`, and chain lengths: 1 versus 10 |
 
-To show the algorithms changing their variables, also break on `Searching.binarySearch` (`low`, `high`, `mid`), `Sorting.insertionSort` (`i`, `j`, `key`), or `Sorting.merge` (`i`, `j`, `k`). `BookArray.remove`, `BookBST.remove`, and `BookHashMap.find` show the data structure operations directly.
+Start by explaining `main`. Each call introduces one part of the demo.
 
+Step over `createBooks`, `createBook`, and the checking helpers at the bottom of the file. Step into the actual structure/search/sort methods when showing how an algorithm works.
 
-`binarySearch` first checks sortedness by scanning the input. Step over this guard when explaining the binary loop; its scan is separate from the reported key comparison count.
+Useful extra breakpoints: `BookArray.remove`, `BookBST.remove`, `BookHashMap.find`, `Searching.binarySearch`, `Sorting.insertionSort`, and `Sorting.merge`.
 
-Without an IDE:
+Binary Search checks that its input is sorted before entering the binary loop. Its reported comparison count covers the binary loop.
+
+## Using jdb
 
 ```sh
 jdb -classpath /tmp/library-demo -sourcepath code Demo
 ```
 
-At the `jdb` prompt:
+At the prompt:
 
 ```text
 stop in Demo.checkpoint
@@ -38,8 +55,8 @@ up
 locals
 ```
 
-`up` selects the caller. Use `dump array`, `dump bst`, or `dump hash` in the structures frame. `cont` reaches the next checkpoint; repeat `up` and `locals`. Use `step` to enter a method, `next` to step over it, and `step up` to finish it.
+`up` selects the caller. At the first stop, try `dump bookArray`, `dump bookTree`, or `dump bookMap`.
 
-For a short presentation, show the loaded structures, step into one operation, compare the search/sort counts, then show the limits. Run without the debugger once beforehand: it should finish with **All demo checks passed.**
+Use `cont` for the next checkpoint, `step` to enter a method, `next` to step over it, and `step up` to finish it.
 
-The live demo uses small inputs so the debugger stays readable. `Main` remains the separate timing experiment.
+The demo uses small inputs for readable debugging. `Main` remains the separate timing experiment.
