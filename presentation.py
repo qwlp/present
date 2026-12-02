@@ -64,7 +64,7 @@ class Slide01Cover(Scene):
             "Benchmarking Java Data Structures & Algorithms from 100 to 10,000 Books",
             size=19, color=DIM,
         ).next_to(sub, DOWN, buff=0.24)
-        meta1 = T("Group 1  ·  CTEC2711 Data Structures and Algorithms", size=19, color=DIM)
+        meta1 = T("Group 1, CTEC2711 Data Structures and Algorithms", size=19, color=DIM)
         meta2 = T("De Montfort University Cambodia", size=18, color=DIM)
         members = T("Sokpiseth Thin, Panya Phal, Phirom Sean", size=18, color=FG)
         meta = VGroup(meta1, meta2, members).arrange(DOWN, buff=0.10).to_edge(DOWN, buff=0.58)
@@ -127,7 +127,7 @@ class Slide02Problem(Scene):
 class Slide03Structures(Scene):
     def construct(self):
         h = header("Three Structures We Built")
-        sub = subtitle("Custom Java implementations — comparing speed, ordering, and memory trade-offs", h)
+        sub = subtitle("Custom Java implementations comparing speed, ordering, and memory trade-offs", h)
         self.play(FadeIn(h, sub), run_time=0.4)
 
         xs = [-4.35, 0.0, 4.35]
@@ -187,7 +187,7 @@ class Slide03Structures(Scene):
         )
 
         foot = T(
-            "All three passed our 10-book verification test (add, find, remove, display)  ·  Walked through live in Demo.java",
+            "All three passed our 10-book verification test (add, find, remove, display). Walked through live in Demo.java.",
             size=17, color=DIM,
         ).to_edge(DOWN, buff=0.45)
         self.play(FadeIn(foot), run_time=0.4)
@@ -200,7 +200,7 @@ class Slide03Structures(Scene):
 class Slide04LookupRace(Scene):
     def construct(self):
         h = header("How Each Structure Finds Book #104")
-        sub = subtitle("Animation: 8 books   ·   Right-side timings: 1,000 lookups at N = 10,000 books", h)
+        sub = subtitle("Animation: 8 books. Right-side timings: 1,000 lookups at N = 10,000 books.", h)
         self.play(FadeIn(h, sub), run_time=0.4)
 
         lbl_arr = VGroup(T("Array", size=24, weight=BOLD), T("O(n)", size=17, color=DIM)).arrange(DOWN, aligned_edge=LEFT, buff=0.05).move_to([-5.95, 1.55, 0], aligned_edge=LEFT)
@@ -259,15 +259,15 @@ class Slide04LookupRace(Scene):
 
         res_map = VGroup(
             T("0.03 ms", size=24, color=ACCENT, weight=BOLD),
-            T("1 step · 43× faster than Array", size=15, color=ACCENT),
+            T("1 step (43× faster than Array)", size=15, color=ACCENT),
         ).arrange(DOWN, aligned_edge=RIGHT, buff=0.05).move_to([6.35, -2.55, 0], aligned_edge=RIGHT)
         res_bst = VGroup(
             T("0.12 ms", size=24, color=FG, weight=BOLD),
-            T("3 checks · 10× faster than Array", size=15, color=DIM),
+            T("3 checks (10× faster than Array)", size=15, color=DIM),
         ).arrange(DOWN, aligned_edge=RIGHT, buff=0.05).move_to([6.35, -0.35, 0], aligned_edge=RIGHT)
         res_arr = VGroup(
             T("1.20 ms", size=24, color=ALERT, weight=BOLD),
-            T("8 checks · scans one by one", size=15, color=DIM),
+            T("8 checks (scans one by one)", size=15, color=DIM),
         ).arrange(DOWN, aligned_edge=RIGHT, buff=0.05).move_to([6.35, 1.55, 0], aligned_edge=RIGHT)
 
         self.play(
@@ -432,7 +432,7 @@ class Slide05Benchmarks(Scene):
 
 
 # -----------------------------------------------------------------------------
-# SLIDE 6: DELIBERATE BREAK TESTS — BST SKEW
+# SLIDE 6: DELIBERATE BREAK TESTS (BST SKEW)
 # -----------------------------------------------------------------------------
 class Slide06BreakTests(Scene):
     def construct(self):
@@ -530,7 +530,7 @@ class Slide06BreakTests(Scene):
             T("O(n) worst case", size=20, color=ALERT).move_to([3.4, -2.92, 0]),
         )
         measured = T(
-            "Measured at 10,000 books: height 30 → 10,000  ·  179× slower (0.09 ms → 16.60 ms)",
+            "Measured at 10,000 books: height 30 → 10,000, 179× slower (0.09 ms → 16.60 ms)",
             size=16, color=DIM,
         ).to_edge(DOWN, buff=0.32)
         self.play(FadeIn(complexity, measured), run_time=0.4)
@@ -595,7 +595,7 @@ class Slide06bHashCollisions(Scene):
 
         complexity = T("O(1) average  →  O(n) worst case", size=21, color=FG).move_to([0, -2.65, 0])
         measured = T(
-            "Measured at 10,000 books (multiples of 20,011): max chain 1 → 10,000  ·  287× slower (0.03 ms → 8.48 ms)",
+            "Measured at 10,000 books (multiples of 20,011): max chain 1 → 10,000, 287× slower (0.03 ms → 8.48 ms)",
             size=16, color=DIM,
         ).to_edge(DOWN, buff=0.35)
         self.play(FadeIn(complexity, measured), run_time=0.4)
@@ -679,7 +679,7 @@ class Slide06cArrayCapacity(Scene):
 class Slide07SearchRace(Scene):
     def construct(self):
         h = header("Linear Search vs Binary Search")
-        sub = subtitle("16 sorted books — Binary Search cuts the remaining search space in half every check", h)
+        sub = subtitle("16 sorted books: Binary Search cuts the remaining search space in half every check", h)
         target_bg = tile(2.55, 0.56, BG_ACCENT)
         target_badge = VGroup(target_bg, T("Target: Book #15", size=18, color=ACCENT, weight=BOLD)).to_edge(UP, buff=0.44).to_edge(RIGHT, buff=0.72)
         self.play(FadeIn(h, sub, target_badge), run_time=0.45)
@@ -736,7 +736,7 @@ class Slide07SearchRace(Scene):
             T("(714× fewer)", size=21, color=FG),
         ).arrange(RIGHT, buff=0.16).move_to([0, -2.42, 0])
         note = T(
-            "Prerequisite: Binary Search only works on a sorted list — which is why sorting speed matters next.",
+            "Prerequisite: Binary Search only works on a sorted list, which is why sorting speed matters next.",
             size=17, color=DIM,
         ).to_edge(DOWN, buff=0.38)
         self.play(FadeIn(res, note, shift=UP * 0.12), run_time=0.5)
@@ -749,7 +749,7 @@ class Slide07SearchRace(Scene):
 class Slide08SortingRace(Scene):
     def construct(self):
         h = header("Sorting Race: Reverse-Ordered Books")
-        sub = subtitle("Worst case for Insertion Sort — 8 books animated · timings measured at N = 10,000", h)
+        sub = subtitle("Worst case for Insertion Sort: 8 books animated, timings measured at N = 10,000", h)
         div = Line(UP * 2.20, DOWN * 2.15, color=LINE_COL, stroke_width=1.2)
         self.play(FadeIn(h, sub, div), run_time=0.45)
 
@@ -809,10 +809,10 @@ class Slide08SortingRace(Scene):
             self.play(*anims, run_time=0.22 if idx < 10 else 0.10)
 
             if idx == 8:
-                done_m = T("10k books: 0.35 ms · 64.6k checks (105× faster)", size=17, color=ACCENT, weight=BOLD).move_to([3.35, 1.00, 0])
+                done_m = T("10k books: 0.35 ms, 64.6k checks (105× faster)", size=17, color=ACCENT, weight=BOLD).move_to([3.35, 1.00, 0])
                 self.play(FadeIn(done_m), run_time=0.22)
 
-        done_i = T("10k books: 36.54 ms · 49.99M checks", size=17, color=ALERT, weight=BOLD).move_to([-3.35, 1.00, 0])
+        done_i = T("10k books: 36.54 ms, 49.99M checks", size=17, color=ALERT, weight=BOLD).move_to([-3.35, 1.00, 0])
         self.play(FadeIn(done_i), run_time=0.25)
 
         twist = T(
@@ -829,7 +829,7 @@ class Slide08SortingRace(Scene):
 class Slide08eLiveDemo(Scene):
     def construct(self):
         h = header("Live Debugger Demo")
-        sub = subtitle("Alt-tabbing to the Java debugger  —  Demo.java (5 books, 3 hash buckets)", h)
+        sub = subtitle("Alt-tabbing to the Java debugger: Demo.java (5 books, 3 hash buckets)", h)
         self.play(FadeIn(h, sub), run_time=0.4)
 
         values = [105, 102, 108, 101, 104]
@@ -844,9 +844,9 @@ class Slide08eLiveDemo(Scene):
 
         steps = [
             ("1. Inspect Structures", "Expand array, tree, and 3-bucket map (with collisions)"),
-            ("2. Find & Remove", "Find #104, remove #105 — array shift & root change"),
+            ("2. Find & Remove", "Find #104, remove #105, watch array shift and root change"),
             ("3. Sort Counts", "Compare insertionCount vs mergeCount on same copy"),
-            ("4. Search Counts", "Find #108 — compare linear vs binary comparisons"),
+            ("4. Search Counts", "Find #108 and compare linear vs binary comparisons"),
         ]
         cards = VGroup()
         for title_s, body_s in steps:
@@ -863,7 +863,7 @@ class Slide08eLiveDemo(Scene):
         self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.14) for c in cards], lag_ratio=0.12), run_time=0.8)
 
         bp = T(
-            "Breakpoints: array.find(104)   ·   Sorting.insertionSort   ·   Searching.linearSearch",
+            "Breakpoints: array.find(104), Sorting.insertionSort, Searching.linearSearch",
             size=16, color=DIM,
         ).to_edge(DOWN, buff=0.35)
         self.play(FadeIn(bp), run_time=0.4)
@@ -915,7 +915,7 @@ class Slide10LearnedQA(Scene):
 
         items = [
             ("Surprise", "Insertion Sort beat Merge Sort on sorted books (0.014 vs 0.382 ms; 9,999 vs 69,008 checks)."),
-            ("Bug Fixed", "Recursive BST hit StackOverflowError on 10,000 sorted books — rewrote using iterative loops."),
+            ("Bug Fixed", "Recursive BST hit StackOverflowError on 10,000 sorted books, so we rewrote it using loops."),
             ("Next Step", "Add dynamic rehashing (resize buckets at load factor > 0.75) as the catalogue grows."),
         ]
         rows = VGroup()
