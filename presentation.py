@@ -754,9 +754,8 @@ class Slide08dTimSortBenchmarks(Scene):
             self.play(Transform(case,T("10,000 books: "+order+" order",size=24,color=FG).move_to(case)),FadeIn(target,next_takeaway),LaggedStart(*[GrowFromEdge(bar,LEFT) for bar in bars],lag_ratio=0.08),run_time=0.9)
             displayed=VGroup(target,bars);takeaway=next_takeaway
             if order=="Random":
-                method=T("6 warm-ups, 7 timed runs; median shown. Comparisons counted separately. All outputs checked.",size=16,color=DIM).move_to([0,-3.05,0])
-                caveat=T("JDK TimSort versus our custom algorithms. Local Java "+data["java"]+" timings vary by machine and JVM.",size=16,color=DIM).to_edge(DOWN,buff=0.30)
-                self.play(FadeIn(method,caveat),run_time=0.35)
+                method=T("Median of 7 runs.",size=17,color=DIM).to_edge(DOWN,buff=0.42)
+                self.play(FadeIn(method),run_time=0.35)
             self.wait(2.0 if order!="Sorted runs" else 3.0)
 
 
