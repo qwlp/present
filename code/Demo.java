@@ -1,5 +1,4 @@
 import java.util.Arrays;
-import java.util.Comparator;
 
 /** Small debugger demo using the group's real implementations. Run with javac -g. */
 public class Demo {
@@ -8,7 +7,6 @@ public class Demo {
         structures(books);
         searching(books);
         sorting(books);
-        timSort();
         limits(books);
         System.out.println("\nAll demo checks passed.");
     }
@@ -83,37 +81,6 @@ public class Demo {
         }
     }
 
-    private static void timSort() {
-        Book[] runs = new Book[64]; // Same four runs shown in the presentation.
-        for (int i = 0; i < 16; i++) {
-            runs[i] = book(33 + i); runs[16 + i] = book(16 - i);
-            runs[32 + i] = book(49 + i); runs[48 + i] = book(17 + i);
-        }
-        long[] comparisons = {0};
-        Comparator<Book> byNumber = (left, right) -> {
-            comparisons[0]++;
-            return Integer.compare(left.getBookNumber(), right.getBookNumber());
-        };
-        checkpoint("4. TimSort input"); // Step into Arrays.sort with JDK sources attached.
-        Arrays.sort(runs, byNumber); // JDK object-array TimSort, not our custom implementation.
-        check(Sorting.isSorted(runs));
-        for (int i = 0; i < runs.length; i++) check(runs[i].getBookNumber() == i + 1);
-        checkpoint("4. TimSort output");
-        System.out.println("64 books sorted by JDK TimSort; comparisons=" + comparisons[0]);
-        Book[] arrivals = {
-            new Book(1, "A", 2021), new Book(2, "B", 2020), new Book(3, "C", 2021),
-            new Book(4, "D", 2019), new Book(5, "E", 2020), new Book(6, "F", 2021),
-            new Book(7, "G", 2019), new Book(8, "H", 2020)
-        };
-        Book[] byYear = arrivals.clone();
-        Arrays.sort(byYear, Comparator.comparingInt(Book::getYear));
-        String stableOrder = "";
-        for (Book book : byYear) stableOrder += book.getTitle();
-        check(stableOrder.equals("DGBEHACF"));
-        checkpoint("4. Stable year order"); // B, E, H still have their original relative order.
-        System.out.println("Stable order by year: " + stableOrder);
-    }
-
     private static void limits(Book[] books) {
         BookArray small = new BookArray(2);
         small.add(books[0]); small.add(books[1]);
@@ -130,7 +97,7 @@ public class Demo {
         check(normalHeight < skewedHeight && skewedHeight == 10);
         check(normalChain == 1 && collisionChain == 10);
         check(collisions.find(1) != null && collisions.find(999) == null);
-        checkpoint("5. Capacity, skew and collisions");
+        checkpoint("4. Capacity, skew and collisions");
         System.out.printf("Overflow rejected: %s; BST heights: %d/%d; chains: %d/%d%n",
                 overflowRejected, normalHeight, skewedHeight, normalChain, collisionChain);
     }

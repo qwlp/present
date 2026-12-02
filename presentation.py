@@ -89,7 +89,7 @@ class Slide02Problem(Scene):
         pillars = [
             ("3 Data Structures", "Array, BST, and Hash Map"),
             ("2 Search Algorithms", "Linear and Binary Search"),
-            ("2 Sorts + Wildcard", "Insertion, Merge, and TimSort"),
+            ("2 Sort Algorithms", "Insertion and Merge Sort"),
         ]
         cols = VGroup()
         for title_s, sub_s in pillars:
@@ -563,241 +563,21 @@ class Slide08SortingRace(Scene):
 
 
 # -----------------------------------------------------------------------------
-# WILDCARD: rendered with exactly the same Manim helpers as the original slides.
-# -----------------------------------------------------------------------------
-class Slide08aTimSortWildcard(Scene):
-    def construct(self):
-        self.play(FadeIn(header("Wildcard: TimSort")), run_time=0.4)
-        sub = T("Reuse existing order: natural runs, binary insertion, then merging.", size=23, color=DIM).move_to([0, 2.35, 0])
-        self.play(FadeIn(sub), run_time=0.4)
-        steps = VGroup(*[
-            VGroup(tile(3.5, 0.85), T(label, size=23, color=ACCENT, weight=BOLD))
-            for label in ("Detect natural runs", "Extend short runs", "Merge the runs")
-        ]).arrange(RIGHT, buff=0.75).move_to([0, 1.40, 0])
-        arrows = VGroup(*[
-            Arrow(steps[i].get_right(), steps[i+1].get_left(), buff=0.12, color=LINE_COL, stroke_width=2.2, max_tip_length_to_length_ratio=0.25)
-            for i in range(2)
-        ])
-        self.play(LaggedStart(*[FadeIn(g, shift=UP * 0.12) for g in steps], lag_ratio=0.2), Create(arrows), run_time=1.0)
-        demo = T("Small-input example: extend the sorted prefix using binary insertion.", size=20, color=FG).move_to([0, 0.50, 0])
-        self.play(FadeIn(demo), run_time=0.4)
-        values = [1, 3, 5, 7, 4, 2, 6, 8]
-        xs = [-4.2 + i * 1.2 for i in range(8)]
-        books = {}
-        for i, value in enumerate(values):
-            books[value] = VGroup(tile(0.90, 0.68, BG_TILE_HI if i < 4 else BG_TILE), T(str(value), size=25, color=ACCENT if i < 4 else FG)).move_to([xs[i], -0.35, 0])
-        status = T("Sorted prefix: 1, 3, 5, 7", size=20, color=ACCENT).move_to([0, -1.35, 0])
-        self.play(FadeIn(*books.values(), status), run_time=0.5)
-        order = list(values)
-        for i in range(4, len(values)):
-            key = order[i]
-            left, right = 0, i
-            while left < right:
-                mid = (left + right) // 2
-                if key < order[mid]:
-                    right = mid
-                else:
-                    left = mid + 1
-            books[key][0].set_fill(ACCENT)
-            books[key][1].set_color(BLACK)
-            self.play(books[key].animate.shift(UP * 0.25), run_time=0.3)
-            order.pop(i)
-            order.insert(left, key)
-            self.play(*[books[v].animate.set_x(xs[j]) for j, v in enumerate(order)], run_time=0.5)
-            new_status = T("Sorted prefix: " + ", ".join(str(v) for v in order[:i+1]), size=20, color=ACCENT).move_to(status)
-            self.play(books[key].animate.shift(DOWN * 0.25), Transform(status, new_status), run_time=0.3)
-        theory = VGroup(
-            T("O(n) on ordered input", size=21, color=ACCENT),
-            T("O(n log n) worst case", size=21, color=FG),
-            T("Stable, O(n) extra space worst case", size=21, color=DIM),
-        ).arrange(RIGHT, buff=0.55).move_to([0, -2.40, 0])
-        note = T("Wildcard: Java's built-in object sort. Our Insertion Sort and Merge Sort remain the custom algorithms.", size=17, color=DIM).to_edge(DOWN, buff=0.45)
-        self.play(FadeIn(theory, note), run_time=0.5)
-        self.wait(2.0)
-
-
-class Slide08bTimSortRuns(Scene):
-    def construct(self):
-        self.play(FadeIn(header("TimSort: Reusing Natural Runs")), run_time=0.4)
-        phase = T("64 books arrive in four partly ordered batches", size=24, color=FG).move_to([0, 2.25, 0])
-        detail = T("OpenJDK minrun = 16 here; all four runs already meet it.", size=18, color=DIM).move_to([0, 1.67, 0])
-        self.play(FadeIn(phase, detail), run_time=0.45)
-        initial = list(range(33, 49)) + list(range(16, 0, -1)) + list(range(49, 65)) + list(range(17, 33))
-        xs = [-5.85 + i * 0.185 for i in range(64)]
-        baseline = -1.30
-        bars = {}
-        for i, value in enumerate(initial):
-            height = 0.12 + value * 0.035
-            bars[value] = tile(0.14, height, DIM).move_to([xs[i], baseline + height/2, 0])
-        axis = Line([xs[0]-0.12, baseline, 0], [xs[-1]+0.12, baseline, 0], color=LINE_COL, stroke_width=1.2)
-        labels = VGroup(*[
-            T(label, size=18, color=DIM).move_to([sum(xs[start:start+16])/16, -1.72, 0])
-            for start, label in [(0, "33 to 48"), (16, "16 down to 1"), (32, "49 to 64"), (48, "17 to 32")]
-        ])
-        self.play(FadeIn(*bars.values(), labels), Create(axis), run_time=0.6)
-        scan = Line([xs[0]-0.08, baseline-0.05, 0], [xs[0]-0.08, 1.20, 0], color=ACCENT, stroke_width=2)
-        self.play(Create(scan), run_time=0.2)
-        self.play(scan.animate.set_x(xs[-1]+0.08), LaggedStart(*[
-            bars[v].animate.set_fill(ALERT if 16 <= i < 32 else ACCENT)
-            for i, v in enumerate(initial)
-        ], lag_ratio=0.025), Transform(phase, T("Detect ascending runs and one strictly descending run", size=24, color=FG).move_to(phase)), run_time=2.2)
-        self.play(FadeOut(scan), run_time=0.2)
-        self.wait(0.7)
-        normalized = list(range(33,49)) + list(range(1,17)) + list(range(49,65)) + list(range(17,33))
-        self.play(Transform(phase, T("Reverse the descending run", size=24, color=ACCENT).move_to(phase)), *[
-            bars[v].animate.set_x(xs[normalized.index(v)]).set_fill(ACCENT)
-            for v in range(1,17)
-        ], Transform(labels[1], T("1 to 16", size=18, color=ACCENT).move_to(labels[1])), run_time=1.2)
-        self.wait(0.8)
-        pairs = list(range(1,17)) + list(range(33,49)) + list(range(17,33)) + list(range(49,65))
-        pair_labels = VGroup(
-            T("1 to 16, then 33 to 48", size=18, color=FG).move_to([-3.0, -1.72, 0]),
-            T("17 to 32, then 49 to 64", size=18, color=ACCENT).move_to([3.0, -1.72, 0]),
-        )
-        self.play(Transform(phase, T("Merge adjacent runs into two sorted runs", size=24, color=FG).move_to(phase)), FadeOut(labels), FadeIn(pair_labels), *[
-            bars[v].animate.set_x(xs[pairs.index(v)]).set_fill(FG if pairs.index(v) < 32 else ACCENT)
-            for v in initial
-        ], run_time=1.5)
-        self.wait(0.9)
-        final_label = T("1 to 64: one sorted catalogue", size=20, color=ACCENT).move_to([0, -1.72, 0])
-        self.play(Transform(phase, T("Merge once more: reuse the order already present", size=24, color=ACCENT).move_to(phase)), FadeOut(pair_labels), FadeIn(final_label), *[
-            bars[v].animate.set_x(xs[v-1]).set_fill(ACCENT) for v in initial
-        ], run_time=1.6)
-        takeaway = T("TimSort finds useful order before doing extra sorting work.", size=22, color=FG).move_to([0, -2.65, 0])
-        note = T("Teaching trace: adjacent run merges. Full TimSort also manages a run stack and uses galloping.", size=17, color=DIM).to_edge(DOWN, buff=0.40)
-        self.play(FadeIn(takeaway, note), run_time=0.5)
-        self.wait(2.0)
-
-
-class Slide08cTimSortStability(Scene):
-    def construct(self):
-        self.play(FadeIn(header("TimSort: Equal Keys Keep Their Order")), run_time=0.4)
-        sub = T("Sort by publication year. Preserve arrival order within each year.", size=23, color=FG).move_to([0, 2.20, 0])
-        self.play(FadeIn(sub), run_time=0.4)
-        records = [("A",2021),("B",2020),("C",2021),("D",2019),("E",2020),("F",2021),("G",2019),("H",2020)]
-        xs = [-5.15 + i * 1.47 for i in range(8)]
-        books = {}
-        for i, (letter, year) in enumerate(records):
-            col = ACCENT if year == 2020 else FG
-            bg = tile(1.22, 1.50, BG_TILE)
-            name = T("Book " + letter, size=19, color=col).move_to(bg.get_center()+UP*0.45)
-            yr = T(str(year), size=24, color=col, weight=BOLD).move_to(bg)
-            arrival = T("Arrival " + str(i+1), size=15, color=DIM).move_to(bg.get_center()+DOWN*0.48)
-            books[letter] = VGroup(bg,name,yr,arrival).move_to([xs[i], 0.15, 0])
-        caption = T("Watch B, E and H: all three were published in 2020.", size=21, color=ACCENT).move_to([0,-1.35,0])
-        self.play(LaggedStart(*[FadeIn(b,shift=UP*0.15) for b in books.values()],lag_ratio=0.08),FadeIn(caption),run_time=0.8)
-        self.wait(1.0)
-        # Stable insertion is also the small-array path of the TimSort implementation.
-        order = list(records)
-        comparisons = 0
-        for i in range(1,len(order)):
-            key = order[i]
-            left,right=0,i
-            while left<right:
-                comparisons += 1
-                mid=(left+right)//2
-                if key[1]<order[mid][1]:right=mid
-                else:left=mid+1
-            if left==i:continue
-            letter=key[0]
-            self.play(books[letter].animate.shift(UP*0.35),run_time=0.2)
-            order.pop(i);order.insert(left,key)
-            self.play(*[books[b[0]].animate.set_x(xs[j]) for j,b in enumerate(order)],run_time=0.65)
-            self.play(books[letter].animate.shift(DOWN*0.35),run_time=0.2)
-        self.play(Transform(caption,T("B stays before E, and E stays before H.",size=23,color=ACCENT).move_to(caption)),run_time=0.4)
-        chain = VGroup(*[T(label,size=26,color=col) for label,col in [("D, G",FG),("B, E, H",ACCENT),("A, C, F",FG)]]).arrange(RIGHT,buff=1.5).move_to([0,-2.30,0])
-        note=T("Stable sorting keeps the previous order whenever the chosen keys are equal.",size=19,color=DIM).to_edge(DOWN,buff=0.45)
-        self.play(FadeIn(chain,note),run_time=0.5)
-        self.wait(2.0)
-
-
-class Slide08dTimSortBenchmarks(Scene):
-    def construct(self):
-        import json
-        with open(os.path.join(os.path.dirname(__file__), "wildcard_results.json")) as handle:
-            data = json.load(handle)
-        self.play(FadeIn(header("TimSort: The Measured Wildcard")),run_time=0.4)
-        case = T("10,000 books: Random order",size=24,color=FG).move_to([0,2.30,0])
-        divider=Line([0,1.70,0],[0,-1.85,0],color=LINE_COL,stroke_width=1.2)
-        panel_titles=VGroup(T("Key comparisons",size=23,color=FG,weight=BOLD).move_to([-3.3,1.60,0]),T("Median sort time (ms)",size=23,color=FG,weight=BOLD).move_to([3.3,1.60,0]))
-        self.play(FadeIn(case,panel_titles),Create(divider),run_time=0.5)
-        row_y=[0.65,-0.40,-1.45]
-        labels=VGroup()
-        for i,name in enumerate(["Insertion","Merge","TimSort (JDK)"]):
-            col=[ALERT,DIM,ACCENT][i]
-            for left in [-6.0,0.65]:labels.add(T(name,size=18,color=col).move_to([left,row_y[i]+0.27,0],aligned_edge=LEFT))
-        self.play(FadeIn(labels),run_time=0.4)
-        displayed=VGroup()
-        takeaway=None
-        conclusions={
-            "Random":"Random input: the custom Merge Sort was faster in this run.",
-            "Sorted":"Already sorted: TimSort needs only 9,999 comparisons.",
-            "Reverse":"One descending run: reverse it in linear time.",
-            "Sorted runs":"Ordered batches: 10,265 TimSort comparisons versus 76,996 for Merge Sort.",
-        }
-        for order in ["Random","Sorted","Reverse","Sorted runs"]:
-            rows=[r for r in data["results"] if r["order"]==order]
-            target=VGroup()
-            bars=VGroup()
-            for field,start,span in [("comparisons",-6.0,5.5),("medianMs",0.65,5.5)]:
-                max_value=max(r[field] for r in rows)
-                for i,r in enumerate(rows):
-                    col=[ALERT,DIM,ACCENT][i]
-                    width=max(0.035,span*r[field]/max_value)
-                    bar=tile(width,0.14,col,opacity=0.85).move_to([start+width/2,row_y[i]-0.13,0])
-                    number=f'{r[field]:,}' if field=="comparisons" else f'{r[field]:.4f}'
-                    label=T(number,size=19,color=col).move_to([start+span,row_y[i]+0.27,0],aligned_edge=RIGHT)
-                    target.add(label);bars.add(bar)
-            next_takeaway=T(conclusions[order],size=21,color=ACCENT if order!="Random" else FG).move_to([0,-2.40,0])
-            if displayed.submobjects:
-                self.play(FadeOut(displayed),FadeOut(takeaway),run_time=0.25)
-            self.play(Transform(case,T("10,000 books: "+order+" order",size=24,color=FG).move_to(case)),FadeIn(target,next_takeaway),LaggedStart(*[GrowFromEdge(bar,LEFT) for bar in bars],lag_ratio=0.08),run_time=0.9)
-            displayed=VGroup(target,bars);takeaway=next_takeaway
-            if order=="Random":
-                method=T("Median of 7 runs.",size=17,color=DIM).to_edge(DOWN,buff=0.42)
-                self.play(FadeIn(method),run_time=0.35)
-            self.wait(2.0 if order!="Sorted runs" else 3.0)
-
-
-# -----------------------------------------------------------------------------
-# SLIDE 9: FINAL RECOMMENDATION
+# LIVE DEMO: a short visual cue to switch to the Java debugger.
 # -----------------------------------------------------------------------------
 class Slide08eLiveDemo(Scene):
     def construct(self):
-        self.play(FadeIn(header("Live Demo: Inside the Debugger")), run_time=0.4)
-        subtitle = T("Ten books. Real code. Watch each operation.", size=23, color=DIM).move_to([0, 2.35, 0])
-        self.play(FadeIn(subtitle), run_time=0.4)
-        centers = [-4.35, 0, 4.35]
-        panels = VGroup()
-        for x, title, line1, line2 in [
-            (centers[0], "Structures", "Add, find, remove", "Array, BST and Hash Map"),
-            (centers[1], "Search and Sort", "Compare the work", "Linear, Binary, Insertion, Merge"),
-            (centers[2], "TimSort and Limits", "Runs and stable order", "Overflow, skew and collisions"),
-        ]:
-            bg = tile(4.05, 2.70).move_to([x, 0.40, 0])
-            title_text = T(title, size=24, color=ACCENT, weight=BOLD).move_to([x, 1.30, 0])
-            main_text = T(line1, size=20, color=FG).move_to([x, -0.30, 0])
-            detail_text = T(line2, size=16, color=DIM).move_to([x, -0.68, 0])
-            panels.add(VGroup(bg, title_text, main_text, detail_text))
-        self.play(LaggedStart(*[FadeIn(p, shift=UP*0.15) for p in panels], lag_ratio=0.15), run_time=0.8)
-        records = VGroup(*[
-            VGroup(tile(0.74,0.48,BG_TILE_HI),T(str(value),size=17))
-            for value in [105,104,110]
-        ]).arrange(RIGHT,buff=0.12).move_to([centers[0],0.45,0])
-        sort_bars = {}
-        sort_xs = [-0.75,0,0.75]
-        for i,value in enumerate([3,1,2]):
-            height=0.22*value
-            sort_bars[value]=tile(0.45,height,ACCENT).move_to([sort_xs[i],0.10+height/2,0])
-        chain = VGroup(*[VGroup(tile(0.60,0.48,BG_TILE_HI),T(letter,size=18,color=ACCENT)) for letter in ["B","E","H"]]).arrange(RIGHT,buff=0.25).move_to([centers[2],0.45,0])
-        self.play(FadeIn(records,chain),*[GrowFromEdge(b,DOWN) for b in sort_bars.values()],run_time=0.5)
-        self.play(records[1][0].animate.set_fill(ACCENT),records[1][1].animate.set_color(BLACK),*[b.animate.set_x(sort_xs[value-1]) for value,b in sort_bars.items()],run_time=0.8)
-        flow = VGroup(*[T(label,size=22,color=FG) for label in ["Breakpoint","Step into","Inspect variables"]]).arrange(RIGHT,buff=1.25).move_to([0,-1.75,0])
-        arrows=VGroup(*[Arrow(flow[i].get_right(),flow[i+1].get_left(),buff=0.15,color=LINE_COL,stroke_width=2,max_tip_length_to_length_ratio=0.22) for i in range(2)])
-        self.play(FadeIn(flow),Create(arrows),run_time=0.6)
-        filename=T("Demo.java",size=25,color=ACCENT,weight=BOLD).move_to([0,-2.65,0])
-        footer=T("Set a breakpoint. Step through the actual implementation.",size=19,color=DIM).to_edge(DOWN,buff=0.42)
-        self.play(FadeIn(filename,footer),run_time=0.4)
+        self.play(FadeIn(header("Live Demo")), run_time=0.4)
+        values = [105, 102, 108, 101, 110, 104, 107, 103, 109, 106]
+        xs = [(i - 4.5) * 1.12 for i in range(10)]
+        books = {
+            value: VGroup(tile(0.94, 0.78), T(str(value), size=25)).move_to([xs[i], 0, 0])
+            for i, value in enumerate(values)
+        }
+        self.play(LaggedStart(*[FadeIn(book, shift=UP*0.15) for book in books.values()], lag_ratio=0.08), run_time=0.9)
+        self.wait(0.4)
+        self.play(*[books[value].animate.set_x(xs[i]) for i, value in enumerate(sorted(values))], run_time=1.0)
+        self.play(books[104][0].animate.set_fill(ACCENT), books[104][1].animate.set_color(BLACK), run_time=0.4)
         self.wait(2.0)
 
 
@@ -822,8 +602,6 @@ class Slide09Recommendation(Scene):
         cols.arrange(RIGHT, buff=0.30).move_to([0, 0.55, 0])
         self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.2) for c in cols], lag_ratio=0.15), run_time=0.85)
 
-        wildcard = T("Wildcard: TimSort reuses ordered batches; Merge Sort remains our custom baseline.", size=17, color=ACCENT).move_to([0, -1.08, 0])
-        self.play(FadeIn(wildcard), run_time=0.4)
         rule = Line(LEFT * 6.1, RIGHT * 6.1, color=LINE_COL, stroke_width=1.2).move_to([0, -1.45, 0])
         lim_lbl = T("When to switch", size=21, color=ALERT, weight=BOLD).move_to([0, -2.02, 0])
         lim_txt = T("If Riverside Library needs range searches (books #2000 to #3000) or grows across branches,", size=18, color=FG)
@@ -863,32 +641,3 @@ class Slide10LearnedQA(Scene):
         qa = VGroup(qa1, qa2).arrange(DOWN, buff=0.14).move_to([0, -2.45, 0])
         self.play(Create(rule), FadeIn(qa, shift=UP * 0.15), run_time=0.6)
         self.wait(2.0)
-
-
-# -----------------------------------------------------------------------------
-# FINAL SLIDE: a personal thank-you to the creator of the wildcard algorithm.
-# -----------------------------------------------------------------------------
-class Slide11ThankYouTim(Scene):
-    def construct(self):
-        self.play(FadeIn(header("Thank You, Tim")), run_time=0.5)
-        photo_path = os.path.join(os.path.dirname(__file__), "assets", "tim-peters-pycon-2005.jpg")
-        photo = ImageMobject(photo_path).set_width(5.5).move_to([-3.35, 0.20, 0])
-        name = T("Tim Peters", size=38, color=ACCENT, weight=BOLD).move_to([3.10, 1.65, 0])
-        role = T("Creator of TimSort", size=25, color=FG).move_to([3.10, 0.85, 0])
-        thanks = VGroup(
-            T("For helping us see the order", size=22, color=FG),
-            T("already in our data.", size=22, color=DIM),
-        ).arrange(DOWN, buff=0.18).move_to([3.10, -0.20, 0])
-        self.play(FadeIn(photo, shift=UP*0.12), Write(name), run_time=1.0)
-        self.play(FadeIn(role, thanks), run_time=0.6)
-        values = [4, 3, 2, 1, 8, 7, 6, 5]
-        xs = [1.25 + i*0.53 for i in range(8)]
-        bars = {}
-        for i, value in enumerate(values):
-            height = 0.10 + value*0.13
-            bars[value] = tile(0.36, height, ACCENT).move_to([xs[i], -2.10+height/2, 0])
-        self.play(LaggedStart(*[GrowFromEdge(bar, DOWN) for bar in bars.values()], lag_ratio=0.08), run_time=0.7)
-        self.play(*[bar.animate.set_x(xs[value-1]) for value, bar in bars.items()], run_time=1.1)
-        credit = T("Photo source: PyCon US Blog, post by Jeremy Hylton, March 2005.", size=15, color=DIM).to_edge(DOWN, buff=0.42)
-        self.play(FadeIn(credit), run_time=0.4)
-        self.wait(3.0)
