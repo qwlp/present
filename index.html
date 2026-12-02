@@ -11,9 +11,10 @@
       background: #000;
       overflow: hidden;
       font-family: system-ui, -apple-system, sans-serif;
-      color: #8b949e;
+      color: #a6b0bc;
       user-select: none;
     }
+    body.idle, body.idle #stage { cursor: none; }
     #stage {
       position: relative;
       width: 100vw; height: 100vh;
@@ -40,20 +41,116 @@
       position: fixed;
       right: 22px;
       bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
       font-size: 13px;
       letter-spacing: 0.04em;
-      color: rgba(236, 236, 236, 0.35);
+      color: rgba(236, 236, 236, 0.42);
+      cursor: pointer;
+      z-index: 20;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: color 150ms ease, background 150ms ease;
+    }
+    #hud:hover {
+      color: rgba(236, 236, 236, 0.9);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    #paused-badge {
+      display: none;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #58C4DD;
+      border: 1px solid rgba(88, 196, 221, 0.45);
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+    #paused-badge.visible { display: inline-block; }
+    #hint {
+      position: fixed;
+      left: 22px;
+      bottom: 18px;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      color: rgba(236, 236, 236, 0.38);
       pointer-events: none;
       z-index: 10;
+      transition: opacity 600ms ease;
     }
+    #hint.hidden { opacity: 0; }
     #bar {
       position: fixed;
       left: 0; bottom: 0;
       height: 2px;
       background: #58C4DD;
       transition: width 260ms ease;
-      z-index: 10;
+      z-index: 20;
     }
+    #menu-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease;
+      z-index: 40;
+    }
+    #menu-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #menu {
+      width: min(520px, 92vw);
+      max-height: 82vh;
+      overflow-y: auto;
+      background: #12161c;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    #menu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 8px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: #a6b0bc;
+    }
+    #menu-header strong { color: #ececec; font-weight: 600; }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      color: #d6dde6;
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .menu-item:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+    .menu-item.current { background: rgba(88, 196, 221, 0.15); color: #58C4DD; font-weight: 600; }
+    .menu-num {
+      width: 24px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #8b949e;
+      font-size: 12px;
+    }
+    .menu-item.current .menu-num { color: #58C4DD; }
   </style>
 </head>
 <body>
@@ -61,46 +158,100 @@
     <video id="vA" playsinline muted preload="auto"></video>
     <video id="vB" playsinline muted preload="auto"></video>
   </div>
-  <div id="hud" role="status" aria-live="polite">1 / 13</div>
+  <div id="hint">←/→ navigate · P pause · R replay · G jump · F fullscreen</div>
+  <div id="hud" role="button" tabindex="0" aria-label="Open slide navigator" title="Click or press G to jump to a slide">
+    <span id="paused-badge">PAUSED</span>
+    <span id="counter" role="status" aria-live="polite">1 / 13</span>
+  </div>
   <div id="bar" style="width: 7.6923%;"></div>
+
+  <div id="menu-backdrop" aria-hidden="true">
+    <div id="menu" role="dialog" aria-label="Jump to slide">
+      <div id="menu-header">
+        <strong>Jump to Slide</strong>
+        <span>Esc or G to close</span>
+      </div>
+      <div id="menu-list"></div>
+    </div>
+  </div>
 
   <script>
     const slides = [
-      "slides/Slide01Cover.mp4",
-      "slides/Slide02Problem.mp4",
-      "slides/Slide03Structures.mp4",
-      "slides/Slide04LookupRace.mp4",
-      "slides/Slide05Benchmarks.mp4",
-      "slides/Slide06BreakTests.mp4",
-      "slides/Slide06bHashCollisions.mp4",
-      "slides/Slide06cArrayCapacity.mp4",
-      "slides/Slide07SearchRace.mp4",
-      "slides/Slide08SortingRace.mp4",
-      "slides/Slide08eLiveDemo.mp4",
-      "slides/Slide09Recommendation.mp4",
-      "slides/Slide10LearnedQA.mp4"
+      { src: "slides/Slide01Cover.mp4", title: "Riverside Library — Cover" },
+      { src: "slides/Slide02Problem.mp4", title: "What We Are Doing" },
+      { src: "slides/Slide03Structures.mp4", title: "Three Structures We Built" },
+      { src: "slides/Slide04LookupRace.mp4", title: "Lookup Race: Find Book #104" },
+      { src: "slides/Slide05Benchmarks.mp4", title: "Measured Speed (100 – 10,000 Books)" },
+      { src: "slides/Slide06BreakTests.mp4", title: "BST Break Test: Sorted Input" },
+      { src: "slides/Slide06bHashCollisions.mp4", title: "Hash Map Break Test: Colliding Keys" },
+      { src: "slides/Slide06cArrayCapacity.mp4", title: "Array Break Test: Capacity & Shifting" },
+      { src: "slides/Slide07SearchRace.mp4", title: "Linear Search vs Binary Search" },
+      { src: "slides/Slide08SortingRace.mp4", title: "Sorting Race: Reverse-Ordered Books" },
+      { src: "slides/Slide08eLiveDemo.mp4", title: "Live Debugger Demo (Demo.java)" },
+      { src: "slides/Slide09Recommendation.mp4", title: "Our Recommendation" },
+      { src: "slides/Slide10LearnedQA.mp4", title: "What We Learned & Q&A" }
     ];
 
     const vA = document.getElementById("vA");
     const vB = document.getElementById("vB");
     const hud = document.getElementById("hud");
+    const counter = document.getElementById("counter");
+    const pausedBadge = document.getElementById("paused-badge");
     const bar = document.getElementById("bar");
+    const hint = document.getElementById("hint");
+    const menuBackdrop = document.getElementById("menu-backdrop");
+    const menuList = document.getElementById("menu-list");
+
     function slideFromHash() {
       const match = location.hash.match(/^#slide-(\d+)$/);
       return match ? Math.max(0, Math.min(slides.length - 1, Number(match[1]) - 1)) : 0;
     }
+
     let current = slideFromHash();
     let useA = true;
+    let transitionToken = 0;
 
     function activeVideo() { return useA ? vA : vB; }
     function standbyVideo() { return useA ? vB : vA; }
+
+    function setPausedUI(isPaused) {
+      pausedBadge.classList.toggle("visible", isPaused);
+    }
+
+    function updateMenuCurrent() {
+      const items = menuList.querySelectorAll(".menu-item");
+      items.forEach((btn, i) => btn.classList.toggle("current", i === current));
+    }
+
+    function toggleMenu(force) {
+      const willOpen = typeof force === "boolean" ? force : !menuBackdrop.classList.contains("open");
+      menuBackdrop.classList.toggle("open", willOpen);
+      menuBackdrop.setAttribute("aria-hidden", String(!willOpen));
+      if (willOpen) {
+        updateMenuCurrent();
+        document.body.classList.remove("idle");
+      }
+    }
+
+    // Build jump menu
+    slides.forEach((s, i) => {
+      const btn = document.createElement("button");
+      btn.className = "menu-item";
+      btn.innerHTML = `<span class="menu-num">${i + 1}</span><span>${s.title}</span>`;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleMenu(false);
+        showSlide(i);
+      });
+      menuList.appendChild(btn);
+    });
 
     function preloadNext() {
       const nextIdx = current + 1;
       if (nextIdx < slides.length) {
         const sb = standbyVideo();
-        if (!sb.src.endsWith(slides[nextIdx])) {
-          sb.src = slides[nextIdx];
+        if (!sb.src.endsWith(slides[nextIdx].src)) {
+          sb.src = slides[nextIdx].src;
           sb.load();
         }
       }
@@ -109,36 +260,94 @@
     function showSlide(idx) {
       if (idx < 0 || idx >= slides.length) return;
       current = idx;
+      const token = ++transitionToken;
       const incoming = standbyVideo();
       const outgoing = activeVideo();
       useA = !useA;
 
-      if (!incoming.src.endsWith(slides[idx])) {
-        incoming.src = slides[idx];
-      }
-      incoming.currentTime = 0;
-      incoming.onloadedmetadata = null;
-      incoming.classList.add("active");
-      outgoing.classList.remove("active");
-      outgoing.pause();
-      incoming.play().catch(() => {});
-
-      hud.textContent = `${current + 1} / ${slides.length}`;
+      setPausedUI(false);
+      counter.textContent = `${current + 1} / ${slides.length}`;
       bar.style.width = `${((current + 1) / slides.length) * 100}%`;
       history.replaceState(null, "", `#slide-${current + 1}`);
-      preloadNext();
+      updateMenuCurrent();
+
+      const targetSrc = slides[idx].src;
+      const needsLoad = !incoming.src.endsWith(targetSrc);
+      if (needsLoad) {
+        incoming.src = targetSrc;
+        incoming.load();
+      }
+
+      const reveal = () => {
+        if (token !== transitionToken) return;
+        incoming.onloadeddata = null;
+        try { incoming.currentTime = 0; } catch (_) {}
+        incoming.classList.add("active");
+        outgoing.classList.remove("active");
+        outgoing.pause();
+        incoming.play().catch(() => {});
+        preloadNext();
+      };
+
+      if (!needsLoad && incoming.readyState >= 2) {
+        reveal();
+      } else {
+        incoming.onloadeddata = reveal;
+        setTimeout(reveal, 350);
+      }
+    }
+
+    function togglePause() {
+      const v = activeVideo();
+      if (v.ended) {
+        v.currentTime = 0;
+        v.play().catch(() => {});
+        setPausedUI(false);
+      } else if (v.paused) {
+        v.play().catch(() => {});
+        setPausedUI(false);
+      } else {
+        v.pause();
+        setPausedUI(true);
+      }
     }
 
     // Initial load
-    vA.src = slides[current];
+    vA.src = slides[current].src;
     vA.classList.add("active");
     vA.play().catch(() => {});
-    hud.textContent = `${current + 1} / ${slides.length}`;
+    counter.textContent = `${current + 1} / ${slides.length}`;
     bar.style.width = `${((current + 1) / slides.length) * 100}%`;
+    updateMenuCurrent();
     preloadNext();
+
+    setTimeout(() => hint.classList.add("hidden"), 4500);
+
+    // Auto-hide cursor after 2s of inactivity
+    let idleTimer = null;
+    function bumpActivity() {
+      document.body.classList.remove("idle");
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        if (!menuBackdrop.classList.contains("open")) {
+          document.body.classList.add("idle");
+        }
+      }, 2000);
+    }
+    window.addEventListener("mousemove", bumpActivity, { passive: true });
+    bumpActivity();
+
+    hud.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMenu();
+    });
+    menuBackdrop.addEventListener("click", (e) => {
+      if (e.target === menuBackdrop) toggleMenu(false);
+    });
 
     let lastSwipe = 0;
     document.getElementById("stage").addEventListener("click", (e) => {
+      if (menuBackdrop.classList.contains("open")) return;
       if (Date.now() - lastSwipe < 500) return;
       if (e.clientX < window.innerWidth * 0.2) showSlide(current - 1);
       else showSlide(current + 1);
@@ -148,6 +357,7 @@
     let touchStartX = 0;
     window.addEventListener("touchstart", (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
     window.addEventListener("touchend", (e) => {
+      if (menuBackdrop.classList.contains("open")) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       if (Math.abs(dx) > 40) {
         lastSwipe = Date.now();
@@ -155,15 +365,27 @@
       }
     }, { passive: true });
 
-    window.addEventListener("hashchange", () => showSlide(slideFromHash()));
+    window.addEventListener("hashchange", () => {
+      const idx = slideFromHash();
+      if (idx !== current) showSlide(idx);
+    });
 
     window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyG" || e.code === "Escape") {
+        e.preventDefault();
+        toggleMenu(e.code === "Escape" ? false : undefined);
+        return;
+      }
+      if (menuBackdrop.classList.contains("open")) return;
+
       if (["ArrowRight", "Space", "PageDown", "Enter"].includes(e.code)) {
         e.preventDefault(); showSlide(current + 1);
       } else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.code)) {
         e.preventDefault(); showSlide(current - 1);
+      } else if (e.code === "KeyP" || e.code === "KeyK") {
+        e.preventDefault(); togglePause();
       } else if (e.code === "KeyR") {
-        const v = activeVideo(); v.currentTime = 0; v.play().catch(() => {});
+        const v = activeVideo(); v.currentTime = 0; v.play().catch(() => {}); setPausedUI(false);
       } else if (e.code === "KeyF") {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
         else document.exitFullscreen().catch(() => {});

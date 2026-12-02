@@ -1,3 +1,4 @@
+import math
 import os
 import manimpango
 from manim import *
@@ -24,8 +25,10 @@ config.pixel_height = 2160
 
 BG_TILE = "#181C22"
 BG_TILE_HI = "#262C36"
+BG_ALERT = "#3B1615"
+BG_ACCENT = "#142D35"
 FG = "#ECECEC"
-DIM = "#8B949E"
+DIM = "#A6B0BC"       # Brighter muted grey for classroom projector legibility
 ACCENT = BLUE_C       # #58C4DD (classic 3b1b blue)
 ALERT = RED_C         # #FC6255 (sparingly for slow / broken cases)
 LINE_COL = "#3A404A"
@@ -42,7 +45,11 @@ def tile(w, h, fill=BG_TILE, opacity=1.0):
 
 
 def header(title):
-    return T(title, size=36, color=FG, weight=BOLD).to_edge(UP, buff=0.48).to_edge(LEFT, buff=0.75)
+    return T(title, size=36, color=FG, weight=BOLD).to_edge(UP, buff=0.42).to_edge(LEFT, buff=0.72)
+
+
+def subtitle(text, h_mob, color=DIM):
+    return T(text, size=18, color=color).next_to(h_mob, DOWN, buff=0.14, aligned_edge=LEFT)
 
 
 # -----------------------------------------------------------------------------
@@ -50,16 +57,20 @@ def header(title):
 # -----------------------------------------------------------------------------
 class Slide01Cover(Scene):
     def construct(self):
-        title = T("Riverside Library", size=64, color=FG, weight=BOLD).shift(UP * 0.65)
-        rule = Line(LEFT * 2.8, RIGHT * 2.8, color=ACCENT, stroke_width=2.2).next_to(title, DOWN, buff=0.35)
+        title = T("Riverside Library", size=64, color=FG, weight=BOLD).shift(UP * 0.85)
+        rule = Line(LEFT * 3.0, RIGHT * 3.0, color=ACCENT, stroke_width=2.2).next_to(title, DOWN, buff=0.35)
         sub = T("The Right Tool for the Job", size=32, color=ACCENT).next_to(rule, DOWN, buff=0.35)
-        meta1 = T("Group 1, CTEC2711 Data Structures and Algorithms", size=19, color=DIM)
+        context = T(
+            "Benchmarking Java Data Structures & Algorithms from 100 to 10,000 Books",
+            size=19, color=DIM,
+        ).next_to(sub, DOWN, buff=0.24)
+        meta1 = T("Group 1  ·  CTEC2711 Data Structures and Algorithms", size=19, color=DIM)
         meta2 = T("De Montfort University Cambodia", size=18, color=DIM)
-        members = T("Sokpiseth Thin, Panya Phal, Phirom Sean", size=18, color=DIM)
-        meta = VGroup(meta1, meta2, members).arrange(DOWN, buff=0.10).to_edge(DOWN, buff=0.60)
+        members = T("Sokpiseth Thin, Panya Phal, Phirom Sean", size=18, color=FG)
+        meta = VGroup(meta1, meta2, members).arrange(DOWN, buff=0.10).to_edge(DOWN, buff=0.58)
 
         self.play(Write(title), run_time=0.9)
-        self.play(Create(rule), FadeIn(sub, shift=UP * 0.15), FadeIn(meta), run_time=0.7)
+        self.play(Create(rule), FadeIn(sub, context, shift=UP * 0.15), FadeIn(meta), run_time=0.7)
         self.wait(1.5)
 
 
@@ -72,39 +83,40 @@ class Slide02Problem(Scene):
         self.play(FadeIn(h), run_time=0.4)
 
         desc1 = T(
-            "Riverside Library stores each book with a book number, title, and year.",
+            "Riverside Library stores each book with a unique book number, title, and year.",
             size=24, color=FG,
         )
         desc2 = T(
-            "We built the core data structures and algorithms in Java,",
-            size=22, color=DIM,
+            "We implemented all structures and algorithms from scratch in Java (no java.util),",
+            size=21, color=DIM,
         )
         desc3 = T(
-            "tested them on 100 to 10,000 books, and found the fastest option.",
-            size=22, color=DIM,
+            "benchmarked 100, 1,000, and 10,000 books (3 runs averaged), and stress-tested worst cases.",
+            size=21, color=DIM,
         )
-        intro = VGroup(desc1, desc2, desc3).arrange(DOWN, buff=0.14).move_to([0, 1.55, 0])
+        intro = VGroup(desc1, desc2, desc3).arrange(DOWN, buff=0.14).move_to([0, 1.65, 0])
         self.play(FadeIn(intro, shift=UP * 0.12), run_time=0.65)
 
         pillars = [
-            ("3 Data Structures", "Array, BST, and Hash Map"),
-            ("2 Search Algorithms", "Linear and Binary Search"),
-            ("2 Sort Algorithms", "Insertion and Merge Sort"),
+            ("3 Data Structures", "Array, BST, and Hash Map", "Store, look up, and remove records"),
+            ("2 Search Algorithms", "Linear and Binary Search", "Count checks on sorted book lists"),
+            ("2 Sort Algorithms", "Insertion and Merge Sort", "Test random, sorted, and reverse order"),
         ]
         cols = VGroup()
-        for title_s, sub_s in pillars:
-            bg = tile(3.95, 1.55, fill=BG_TILE)
-            t1 = T(title_s, size=24, color=ACCENT, weight=BOLD).move_to(bg.get_center() + UP * 0.25)
-            t2 = T(sub_s, size=18, color=FG).move_to(bg.get_center() + DOWN * 0.28)
-            cols.add(VGroup(bg, t1, t2))
+        for title_s, sub_s, note_s in pillars:
+            bg = tile(4.05, 1.85, fill=BG_TILE)
+            t1 = T(title_s, size=24, color=ACCENT, weight=BOLD).move_to(bg.get_center() + UP * 0.45)
+            t2 = T(sub_s, size=18, color=FG).move_to(bg.get_center() + DOWN * 0.02)
+            t3 = T(note_s, size=15, color=DIM).move_to(bg.get_center() + DOWN * 0.48)
+            cols.add(VGroup(bg, t1, t2, t3))
 
-        cols.arrange(RIGHT, buff=0.34).move_to([0, -0.55, 0])
+        cols.arrange(RIGHT, buff=0.30).move_to([0, -0.50, 0])
         self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.18) for c in cols], lag_ratio=0.14), run_time=0.85)
 
         focus = VGroup(
             T("Most common desk task:", size=21, color=DIM),
             T("looking up a book by its book number", size=22, color=ACCENT, weight=BOLD),
-        ).arrange(RIGHT, buff=0.18).to_edge(DOWN, buff=0.65)
+        ).arrange(RIGHT, buff=0.18).to_edge(DOWN, buff=0.55)
         self.play(FadeIn(focus, shift=UP * 0.12), run_time=0.45)
         self.wait(1.6)
 
@@ -115,27 +127,29 @@ class Slide02Problem(Scene):
 class Slide03Structures(Scene):
     def construct(self):
         h = header("Three Structures We Built")
-        self.play(FadeIn(h), run_time=0.4)
+        sub = subtitle("Custom Java implementations — comparing speed, ordering, and memory trade-offs", h)
+        self.play(FadeIn(h, sub), run_time=0.4)
 
-        xs = [-4.3, 0.0, 4.3]
+        xs = [-4.35, 0.0, 4.35]
 
         # 1. Array
-        t1 = T("Array", size=28, color=FG, weight=BOLD).move_to([xs[0], 1.9, 0])
+        t1 = T("Array", size=28, color=FG, weight=BOLD).move_to([xs[0], 1.70, 0])
         arr_boxes = VGroup(*[
             VGroup(tile(0.62, 0.52, BG_TILE), T(str(v), size=17, color=FG))
             for v in [101, 108, 103, 104]
-        ]).arrange(RIGHT, buff=0.08).move_to([xs[0], 0.55, 0])
+        ]).arrange(RIGHT, buff=0.08).move_to([xs[0], 0.50, 0])
         b1 = VGroup(
             T("Add: O(1) at the end", size=19, color=DIM),
             T("Find: O(n) linear scan", size=19, color=ALERT),
             T("Remove: O(n) shifts left", size=19, color=ALERT),
-        ).arrange(DOWN, buff=0.16).move_to([xs[0], -1.15, 0])
+            T("Trade-off: compact, fixed size", size=16, color=DIM),
+        ).arrange(DOWN, buff=0.15).move_to([xs[0], -1.25, 0])
 
         # 2. BST
-        t2 = T("Binary Search Tree", size=28, color=FG, weight=BOLD).move_to([xs[1], 1.9, 0])
-        p_root = [xs[1], 1.05, 0]
-        p_l = [xs[1] - 0.95, 0.15, 0]
-        p_r = [xs[1] + 0.95, 0.15, 0]
+        t2 = T("Binary Search Tree", size=28, color=FG, weight=BOLD).move_to([xs[1], 1.70, 0])
+        p_root = [xs[1], 0.95, 0]
+        p_l = [xs[1] - 0.95, 0.10, 0]
+        p_r = [xs[1] + 0.95, 0.10, 0]
         e1 = Line(p_root, p_l, color=LINE_COL, stroke_width=2.2).set_z_index(0)
         e2 = Line(p_root, p_r, color=LINE_COL, stroke_width=2.2).set_z_index(0)
         n_root = VGroup(tile(0.66, 0.44, BG_TILE), T("105", size=17)).move_to(p_root).set_z_index(2)
@@ -146,19 +160,21 @@ class Slide03Structures(Scene):
             T("Add: O(log n) average", size=19, color=DIM),
             T("Find: O(log n) average", size=19, color=FG),
             T("Remove: O(log n) average", size=19, color=FG),
-        ).arrange(DOWN, buff=0.16).move_to([xs[1], -1.15, 0])
+            T("Trade-off: sorted order, node pointers", size=16, color=DIM),
+        ).arrange(DOWN, buff=0.15).move_to([xs[1], -1.25, 0])
 
         # 3. Hash Map
-        t3 = T("Hash Map", size=28, color=ACCENT, weight=BOLD).move_to([xs[2], 1.9, 0])
-        hk = VGroup(tile(1.15, 0.46, BG_TILE_HI), T("h(104)", size=17, color=ACCENT)).move_to([xs[2] - 0.95, 0.55, 0])
-        hb = VGroup(tile(0.75, 0.46, "#142D35", opacity=1.0), T("104", size=17, color=ACCENT, weight=BOLD)).move_to([xs[2] + 0.95, 0.55, 0])
+        t3 = T("Hash Map", size=28, color=ACCENT, weight=BOLD).move_to([xs[2], 1.70, 0])
+        hk = VGroup(tile(1.15, 0.46, BG_TILE_HI), T("h(104)", size=17, color=ACCENT)).move_to([xs[2] - 0.95, 0.50, 0])
+        hb = VGroup(tile(0.75, 0.46, BG_ACCENT, opacity=1.0), T("104", size=17, color=ACCENT, weight=BOLD)).move_to([xs[2] + 0.95, 0.50, 0])
         ha = Arrow(hk.get_right(), hb.get_left(), buff=0.1, color=ACCENT, stroke_width=2.2, max_tip_length_to_length_ratio=0.28)
         map_fig = VGroup(hk, ha, hb)
         b3 = VGroup(
             T("Add: O(1) direct bucket", size=19, color=ACCENT),
             T("Find: O(1) direct lookup", size=19, color=ACCENT),
             T("Remove: O(1) direct delete", size=19, color=ACCENT),
-        ).arrange(DOWN, buff=0.16).move_to([xs[2], -1.15, 0])
+            T("Trade-off: unordered, extra bucket array", size=16, color=DIM),
+        ).arrange(DOWN, buff=0.15).move_to([xs[2], -1.25, 0])
 
         self.play(
             LaggedStart(
@@ -170,7 +186,10 @@ class Slide03Structures(Scene):
             run_time=1.0,
         )
 
-        foot = T("All three passed our 10-book test (add, find, remove, display). Live demo: java Main", size=18, color=DIM).to_edge(DOWN, buff=0.55)
+        foot = T(
+            "All three passed our 10-book verification test (add, find, remove, display)  ·  Walked through live in Demo.java",
+            size=17, color=DIM,
+        ).to_edge(DOWN, buff=0.45)
         self.play(FadeIn(foot), run_time=0.4)
         self.wait(1.5)
 
@@ -181,25 +200,26 @@ class Slide03Structures(Scene):
 class Slide04LookupRace(Scene):
     def construct(self):
         h = header("How Each Structure Finds Book #104")
-        self.play(FadeIn(h), run_time=0.4)
+        sub = subtitle("Animation: 8 books   ·   Right-side timings: 1,000 lookups at N = 10,000 books", h)
+        self.play(FadeIn(h, sub), run_time=0.4)
 
-        lbl_arr = VGroup(T("Array", size=24, weight=BOLD), T("O(n)", size=17, color=DIM)).arrange(DOWN, aligned_edge=LEFT, buff=0.05).move_to([-5.85, 1.85, 0], aligned_edge=LEFT)
-        lbl_bst = VGroup(T("BST", size=24, weight=BOLD), T("O(log n)", size=17, color=DIM)).arrange(DOWN, aligned_edge=LEFT, buff=0.05).move_to([-5.85, -0.15, 0], aligned_edge=LEFT)
-        lbl_map = VGroup(T("Hash Map", size=24, color=ACCENT, weight=BOLD), T("O(1)", size=17, color=DIM)).arrange(DOWN, aligned_edge=LEFT, buff=0.05).move_to([-5.85, -2.55, 0], aligned_edge=LEFT)
+        lbl_arr = VGroup(T("Array", size=24, weight=BOLD), T("O(n)", size=17, color=DIM)).arrange(DOWN, aligned_edge=LEFT, buff=0.05).move_to([-5.95, 1.55, 0], aligned_edge=LEFT)
+        lbl_bst = VGroup(T("BST", size=24, weight=BOLD), T("O(log n)", size=17, color=DIM)).arrange(DOWN, aligned_edge=LEFT, buff=0.05).move_to([-5.95, -0.35, 0], aligned_edge=LEFT)
+        lbl_map = VGroup(T("Hash Map", size=24, color=ACCENT, weight=BOLD), T("O(1)", size=17, color=DIM)).arrange(DOWN, aligned_edge=LEFT, buff=0.05).move_to([-5.95, -2.55, 0], aligned_edge=LEFT)
 
         arr_vals = [101, 108, 103, 109, 102, 107, 105, 104]
         arr_cells = VGroup()
         for i, v in enumerate(arr_vals):
-            arr_cells.add(VGroup(tile(0.75, 0.60, BG_TILE), T(str(v), size=19, color=FG)).move_to([-2.95 + i * 0.83, 1.85, 0]))
+            arr_cells.add(VGroup(tile(0.72, 0.58, BG_TILE), T(str(v), size=19, color=FG)).move_to([-3.25 + i * 0.80, 1.55, 0]))
 
         bst_pos = {
-            105: [0.05, 0.50, 0],
-            102: [-1.45, -0.25, 0],
-            108: [1.55, -0.25, 0],
-            101: [-2.25, -1.00, 0],
-            104: [-0.65, -1.00, 0],
-            107: [0.75, -1.00, 0],
-            109: [2.35, -1.00, 0],
+            105: [-0.25, 0.35, 0],
+            102: [-1.70, -0.38, 0],
+            108: [1.20, -0.38, 0],
+            101: [-2.45, -1.10, 0],
+            104: [-0.95, -1.10, 0],
+            107: [0.45, -1.10, 0],
+            109: [1.95, -1.10, 0],
         }
         bst_edges = {}
         bst_edge_group = VGroup()
@@ -215,14 +235,14 @@ class Slide04LookupRace(Scene):
             bst_nodes[k] = g
             bst_node_group.add(g)
 
-        hash_fn = VGroup(tile(2.15, 0.58, BG_TILE_HI), T("hash(104) = 4", size=19, color=ACCENT)).move_to([-2.30, -2.55, 0])
+        hash_fn = VGroup(tile(2.15, 0.58, BG_TILE_HI), T("hash(104) = 4", size=19, color=ACCENT)).move_to([-2.55, -2.55, 0])
         buckets = VGroup()
         b_vals = {0: "100", 1: "101", 2: "", 3: "103", 4: "104", 5: "105"}
         for b in range(6):
-            box = tile(0.68, 0.58, BG_TILE)
+            box = tile(0.66, 0.56, BG_TILE)
             idx = T(f"{b}", size=14, color=DIM).next_to(box, UP, buff=0.08)
             val = T(b_vals[b], size=18, color=FG)
-            buckets.add(VGroup(box, val, idx).move_to([-0.40 + b * 0.76, -2.55, 0]))
+            buckets.add(VGroup(box, val, idx).move_to([-0.65 + b * 0.74, -2.55, 0]))
 
         self.play(
             FadeIn(lbl_arr, lbl_bst, lbl_map),
@@ -237,9 +257,18 @@ class Slide04LookupRace(Scene):
             angle=0.32, color=ACCENT, stroke_width=2.5, tip_length=0.16,
         )
 
-        res_map = VGroup(T("0.03 ms", size=24, color=ACCENT, weight=BOLD), T("43× faster than Array", size=15, color=ACCENT)).arrange(DOWN, aligned_edge=RIGHT, buff=0.05).move_to([6.25, -2.55, 0], aligned_edge=RIGHT)
-        res_bst = VGroup(T("0.12 ms", size=24, color=FG, weight=BOLD), T("10× faster than Array", size=15, color=DIM)).arrange(DOWN, aligned_edge=RIGHT, buff=0.05).move_to([6.25, -0.15, 0], aligned_edge=RIGHT)
-        res_arr = VGroup(T("1.20 ms", size=24, color=ALERT, weight=BOLD), T("checks one by one", size=15, color=DIM)).arrange(DOWN, aligned_edge=RIGHT, buff=0.05).move_to([6.25, 1.85, 0], aligned_edge=RIGHT)
+        res_map = VGroup(
+            T("0.03 ms", size=24, color=ACCENT, weight=BOLD),
+            T("1 step · 43× faster than Array", size=15, color=ACCENT),
+        ).arrange(DOWN, aligned_edge=RIGHT, buff=0.05).move_to([6.35, -2.55, 0], aligned_edge=RIGHT)
+        res_bst = VGroup(
+            T("0.12 ms", size=24, color=FG, weight=BOLD),
+            T("3 checks · 10× faster than Array", size=15, color=DIM),
+        ).arrange(DOWN, aligned_edge=RIGHT, buff=0.05).move_to([6.35, -0.35, 0], aligned_edge=RIGHT)
+        res_arr = VGroup(
+            T("1.20 ms", size=24, color=ALERT, weight=BOLD),
+            T("8 checks · scans one by one", size=15, color=DIM),
+        ).arrange(DOWN, aligned_edge=RIGHT, buff=0.05).move_to([6.35, 1.55, 0], aligned_edge=RIGHT)
 
         self.play(
             Create(jump_arrow),
@@ -293,48 +322,98 @@ class Slide05Benchmarks(Scene):
             VGroup(Line(ORIGIN, RIGHT * 0.45, color=ALERT, stroke_width=3.5), T("Array", size=19, color=FG)).arrange(RIGHT, buff=0.14),
             VGroup(Line(ORIGIN, RIGHT * 0.45, color=DIM, stroke_width=3.5), T("BST", size=19, color=FG)).arrange(RIGHT, buff=0.14),
             VGroup(Line(ORIGIN, RIGHT * 0.45, color=ACCENT, stroke_width=3.5), T("Hash Map", size=19, color=ACCENT, weight=BOLD)).arrange(RIGHT, buff=0.14),
-        ).arrange(RIGHT, buff=0.75).move_to([0, 2.35, 0])
+        ).arrange(RIGHT, buff=0.75).move_to([0, 2.42, 0])
         self.play(FadeIn(leg), run_time=0.35)
 
-        def build_chart(cx, title_str, y_max, y_step, data_arr, data_bst, data_map, labels_end):
+        def build_linear_chart(cx, title_str, y_max, y_step, data_arr, data_bst, data_map, labels_end):
             ax = Axes(
                 x_range=[0.8, 3.2, 1],
                 y_range=[0, y_max, y_step],
-                x_length=4.9,
-                y_length=3.45,
+                x_length=4.75,
+                y_length=3.20,
                 axis_config={"color": LINE_COL, "stroke_width": 1.8, "include_tip": False, "tick_size": 0.06},
-            ).move_to([cx, -0.35, 0])
+            ).move_to([cx, -0.22, 0])
 
-            ctitle = T(title_str, size=22, color=FG, weight=BOLD).next_to(ax, UP, buff=0.28)
+            ctitle = T(title_str, size=21, color=FG, weight=BOLD).next_to(ax, UP, buff=0.24)
             xlabels = VGroup(
-                T("100", size=16, color=DIM).next_to(ax.c2p(1, 0), DOWN, buff=0.16),
-                T("1,000", size=16, color=DIM).next_to(ax.c2p(2, 0), DOWN, buff=0.16),
-                T("10,000", size=16, color=DIM).next_to(ax.c2p(3, 0), DOWN, buff=0.16),
+                T("100", size=15, color=DIM).next_to(ax.c2p(1, 0), DOWN, buff=0.14),
+                T("1,000", size=15, color=DIM).next_to(ax.c2p(2, 0), DOWN, buff=0.14),
+                T("10,000", size=15, color=DIM).next_to(ax.c2p(3, 0), DOWN, buff=0.14),
+                T("Catalogue Size (log scale)", size=14, color=DIM).next_to(ax.c2p(2, 0), DOWN, buff=0.46),
             )
             ylabels = VGroup()
             yv = 0.0
             while yv <= y_max + 1e-6:
-                ylabels.add(T(f"{yv:.1f}", size=15, color=DIM).next_to(ax.c2p(0.8, yv), LEFT, buff=0.14))
+                ylabels.add(T(f"{yv:.1f}", size=14, color=DIM).next_to(ax.c2p(0.8, yv), LEFT, buff=0.12))
                 yv += y_step
 
             def mk_series(vals, col):
                 pts = [ax.c2p(i + 1, v) for i, v in enumerate(vals)]
                 path = VMobject(color=col, stroke_width=3.2).set_points_as_corners(pts)
-                dots = VGroup(*[Dot(p, radius=0.065, color=col) for p in pts])
+                dots = VGroup(*[Dot(p, radius=0.062, color=col) for p in pts])
                 return path, dots, pts[-1]
 
             p_a, d_a, e_a = mk_series(data_arr, ALERT)
             p_b, d_b, e_b = mk_series(data_bst, DIM)
             p_m, d_m, e_m = mk_series(data_map, ACCENT)
 
-            l_a = T(labels_end[0], size=17, color=ALERT, weight=BOLD).next_to(e_a, RIGHT, buff=0.14)
+            l_a = T(labels_end[0], size=17, color=ALERT, weight=BOLD).next_to(e_a, RIGHT, buff=0.12)
             l_b = T(labels_end[1], size=17, color=DIM).next_to(e_b, UP, buff=0.14)
-            l_m = T(labels_end[2], size=17, color=ACCENT, weight=BOLD).next_to(e_m, RIGHT, buff=0.14)
+            l_m = T(labels_end[2], size=17, color=ACCENT, weight=BOLD).next_to(e_m, RIGHT, buff=0.12)
 
             return ax, ctitle, xlabels, ylabels, (p_a, d_a, l_a), (p_b, d_b, l_b), (p_m, d_m, l_m)
 
-        c1 = build_chart(-3.35, "Time for 1,000 Lookups (ms)", 1.4, 0.4, [0.1912, 0.6446, 1.2026], [0.0541, 0.0826, 0.1152], [0.0376, 0.0415, 0.0278], ("1.20", "0.12", "0.03"))
-        c2 = build_chart(3.25, "Time for 100 Removals (ms)", 1.8, 0.6, [0.0567, 0.2514, 1.6175], [0.0216, 0.0111, 0.0156], [0.0061, 0.0024, 0.0069], ("1.62", "0.016", "0.007"))
+        def build_log_chart(cx, title_str, data_arr, data_bst, data_map, labels_end):
+            y_shift = 2.8
+            ax = Axes(
+                x_range=[0.8, 3.2, 1],
+                y_range=[0.0, 3.4, 1],
+                x_length=4.75,
+                y_length=3.20,
+                axis_config={"color": LINE_COL, "stroke_width": 1.8, "include_tip": False, "tick_size": 0.06},
+                y_axis_config={"include_ticks": False},
+            ).move_to([cx, -0.22, 0])
+
+            ctitle = T(title_str, size=21, color=FG, weight=BOLD).next_to(ax, UP, buff=0.24)
+            xlabels = VGroup(
+                T("100", size=15, color=DIM).next_to(ax.c2p(1, 0), DOWN, buff=0.14),
+                T("1,000", size=15, color=DIM).next_to(ax.c2p(2, 0), DOWN, buff=0.14),
+                T("10,000", size=15, color=DIM).next_to(ax.c2p(3, 0), DOWN, buff=0.14),
+                T("Catalogue Size (log scale)", size=14, color=DIM).next_to(ax.c2p(2, 0), DOWN, buff=0.46),
+            )
+            ylabels = VGroup()
+            for val_str, log_v in [("0.01", -2.0), ("0.1", -1.0), ("1.0", 0.0)]:
+                pt = ax.c2p(0.8, log_v + y_shift)
+                tick = Line(pt + LEFT * 0.06, pt + RIGHT * 0.06, color=LINE_COL, stroke_width=1.8)
+                lbl = T(val_str, size=14, color=DIM).next_to(pt, LEFT, buff=0.14)
+                ylabels.add(tick, lbl)
+
+            def mk_series(vals, col):
+                pts = [ax.c2p(i + 1, math.log10(v) + y_shift) for i, v in enumerate(vals)]
+                path = VMobject(color=col, stroke_width=3.2).set_points_as_corners(pts)
+                dots = VGroup(*[Dot(p, radius=0.062, color=col) for p in pts])
+                return path, dots, pts[-1]
+
+            p_a, d_a, e_a = mk_series(data_arr, ALERT)
+            p_b, d_b, e_b = mk_series(data_bst, DIM)
+            p_m, d_m, e_m = mk_series(data_map, ACCENT)
+
+            l_a = T(labels_end[0], size=17, color=ALERT, weight=BOLD).next_to(e_a, RIGHT, buff=0.12)
+            l_b = T(labels_end[1], size=17, color=DIM).next_to(e_b, RIGHT, buff=0.12)
+            l_m = T(labels_end[2], size=17, color=ACCENT, weight=BOLD).next_to(e_m, RIGHT, buff=0.12)
+
+            return ax, ctitle, xlabels, ylabels, (p_a, d_a, l_a), (p_b, d_b, l_b), (p_m, d_m, l_m)
+
+        c1 = build_linear_chart(
+            -3.35, "1,000 Lookups (ms, linear)", 1.4, 0.4,
+            [0.1912, 0.6446, 1.2026], [0.0541, 0.0826, 0.1152], [0.0376, 0.0415, 0.0278],
+            ("1.20", "0.12", "0.03"),
+        )
+        c2 = build_log_chart(
+            3.25, "100 Removals (ms, log scale)",
+            [0.0567, 0.2514, 1.6175], [0.0216, 0.0111, 0.0156], [0.0061, 0.0024, 0.0069],
+            ("1.62", "0.016", "0.007"),
+        )
 
         self.play(FadeIn(c1[0], c1[1], c1[2], c1[3], c2[0], c2[1], c2[2], c2[3]), run_time=0.55)
         self.play(
@@ -344,21 +423,27 @@ class Slide05Benchmarks(Scene):
             run_time=1.3,
         )
 
-        foot = T("With 10,000 books, Hash Map finds books 43× faster and removes them 234× faster than Array.", size=19, color=ACCENT).to_edge(DOWN, buff=0.5)
+        foot = VGroup(
+            T("At 10,000 books: Hash Map finds books 43× faster and removes them 234× faster than Array.", size=18, color=ACCENT),
+            T("Array is fastest to append (0.14 ms for 10,000 adds), but lookups and removals dominate desk work.", size=15, color=DIM),
+        ).arrange(DOWN, buff=0.08).to_edge(DOWN, buff=0.35)
         self.play(FadeIn(foot), run_time=0.4)
         self.wait(1.6)
 
 
 # -----------------------------------------------------------------------------
-# SLIDE 6: DELIBERATE BREAK TESTS
+# SLIDE 6: DELIBERATE BREAK TESTS — BST SKEW
 # -----------------------------------------------------------------------------
 class Slide06BreakTests(Scene):
     def construct(self):
-        self.play(FadeIn(header("BST: Sorted Input")), run_time=0.4)
-        divider = Line([0, 1.15, 0], [0, -3.0, 0], color=LINE_COL, stroke_width=1.2)
+        h = header("BST Break Test: Sorted Input")
+        sub = subtitle("If new books arrive with sequential IDs (101, 102, 103…), the tree collapses into a linked list", h)
+        self.play(FadeIn(h, sub), run_time=0.4)
+
+        divider = Line([0, 1.35, 0], [0, -2.70, 0], color=LINE_COL, stroke_width=1.2)
         labels = VGroup(
-            T("Mixed order", size=25, color=ACCENT).move_to([-3.4, 2.35, 0]),
-            T("Sorted order", size=25, color=ALERT).move_to([3.4, 2.35, 0]),
+            T("Mixed order", size=24, color=ACCENT).move_to([-3.4, 2.15, 0]),
+            T("Sorted order", size=24, color=ALERT).move_to([3.4, 2.15, 0]),
         )
         self.play(FadeIn(labels), Create(divider), run_time=0.4)
 
@@ -367,37 +452,37 @@ class Slide06BreakTests(Scene):
         input_rows = []
         for cx, values in [(-3.4, mixed), (3.4, ordered)]:
             row = VGroup(*[
-                VGroup(tile(0.58, 0.35), T(str(v), size=14)) for v in values
-            ]).arrange(RIGHT, buff=0.08).move_to([cx, 1.70, 0])
+                VGroup(tile(0.58, 0.34), T(str(v), size=14)) for v in values
+            ]).arrange(RIGHT, buff=0.08).move_to([cx, 1.55, 0])
             input_rows.append(row)
         self.play(FadeIn(*input_rows), run_time=0.4)
 
         left_positions = {
-            104: [-3.4, 0.90, 0],
+            104: [-3.4, 0.85, 0],
             102: [-4.7, -0.05, 0], 106: [-2.1, -0.05, 0],
-            101: [-5.35, -1.0, 0], 103: [-4.05, -1.0, 0],
-            105: [-2.75, -1.0, 0], 107: [-1.45, -1.0, 0],
+            101: [-5.35, -0.95, 0], 103: [-4.05, -0.95, 0],
+            105: [-2.75, -0.95, 0], 107: [-1.45, -0.95, 0],
         }
-        parents = {102:104, 106:104, 101:102, 103:102, 105:106, 107:106}
+        parents = {102: 104, 106: 104, 101: 102, 103: 102, 105: 106, 107: 106}
         left_nodes, right_nodes = {}, {}
         left_edges, right_edges = {}, {}
         heights = [
-            T("Height: 0", size=21, color=DIM).move_to([-3.4, -2.15, 0]),
-            T("Height: 0", size=21, color=DIM).move_to([3.4, -2.15, 0]),
+            T("Height: 0", size=20, color=DIM).move_to([-3.4, -1.90, 0]),
+            T("Height: 0", size=20, color=DIM).move_to([3.4, -1.90, 0]),
         ]
         self.play(FadeIn(*heights), run_time=0.3)
 
         for i, value in enumerate(mixed):
-            left_node = VGroup(tile(0.70, 0.43), T(str(value), size=18)).move_to(left_positions[value]).set_z_index(2)
+            left_node = VGroup(tile(0.68, 0.42), T(str(value), size=18)).move_to(left_positions[value]).set_z_index(2)
             right_value = ordered[i]
-            right_pos = [1.25 + i*0.67, 0.92 - i*0.43, 0]
-            right_node = VGroup(tile(0.65, 0.39), T(str(right_value), size=17)).move_to(right_pos).set_z_index(2)
+            right_pos = [1.25 + i * 0.67, 0.90 - i * 0.39, 0]
+            right_node = VGroup(tile(0.64, 0.37), T(str(right_value), size=16)).move_to(right_pos).set_z_index(2)
             left_nodes[value] = left_node
             right_nodes[right_value] = right_node
             animations = [FadeIn(left_node), FadeIn(right_node)]
             if i:
                 left_edge = Line(left_positions[parents[value]], left_positions[value], color=LINE_COL, stroke_width=2).set_z_index(0)
-                right_edge = Line(right_nodes[ordered[i-1]].get_center(), right_pos, color=LINE_COL, stroke_width=2).set_z_index(0)
+                right_edge = Line(right_nodes[ordered[i - 1]].get_center(), right_pos, color=LINE_COL, stroke_width=2).set_z_index(0)
                 left_edges[value] = left_edge
                 right_edges[right_value] = right_edge
                 animations.extend([Create(left_edge), Create(right_edge)])
@@ -407,16 +492,16 @@ class Slide06BreakTests(Scene):
                 input_rows[0][i][1].animate.set_color(BLACK),
                 input_rows[1][i][0].animate.set_fill(ALERT),
                 input_rows[1][i][1].animate.set_color(BLACK),
-                Transform(heights[0], T(f"Height: {left_height}", size=21, color=ACCENT).move_to(heights[0])),
-                Transform(heights[1], T(f"Height: {i+1}", size=21, color=ALERT).move_to(heights[1])),
+                Transform(heights[0], T(f"Height: {left_height}", size=20, color=ACCENT).move_to(heights[0])),
+                Transform(heights[1], T(f"Height: {i + 1}", size=20, color=ALERT).move_to(heights[1])),
             ])
-            self.play(*animations, run_time=0.48)
-        self.wait(0.6)
+            self.play(*animations, run_time=0.45)
+        self.wait(0.5)
 
-        query = T("Find #107", size=24, color=FG).move_to([0, 1.70, 0])
+        query = T("Find #107", size=23, color=FG, weight=BOLD).move_to([0, 1.55, 0])
         checks = [
-            T("Checks: 0", size=23, color=ACCENT).move_to([-3.4, -2.70, 0]),
-            T("Checks: 0", size=23, color=ALERT).move_to([3.4, -2.70, 0]),
+            T("Checks: 0", size=22, color=ACCENT).move_to([-3.4, -2.40, 0]),
+            T("Checks: 0", size=22, color=ALERT).move_to([3.4, -2.40, 0]),
         ]
         self.play(FadeOut(*input_rows), FadeIn(query, *checks), run_time=0.4)
         left_path = [104, 106, 107]
@@ -425,7 +510,7 @@ class Slide06BreakTests(Scene):
             animations = [
                 right_nodes[value][0].animate.set_fill(ALERT),
                 right_nodes[value][1].animate.set_color(BLACK),
-                Transform(checks[1], T(f"Checks: {i+1}", size=23, color=ALERT).move_to(checks[1])),
+                Transform(checks[1], T(f"Checks: {i + 1}", size=22, color=ALERT).move_to(checks[1])),
             ]
             if i:
                 animations.append(right_edges[value].animate.set_color(ALERT))
@@ -434,32 +519,43 @@ class Slide06BreakTests(Scene):
                 animations.extend([
                     left_nodes[left_value][0].animate.set_fill(ACCENT),
                     left_nodes[left_value][1].animate.set_color(BLACK),
-                    Transform(checks[0], T(f"Checks: {i+1}", size=23, color=ACCENT).move_to(checks[0])),
+                    Transform(checks[0], T(f"Checks: {i + 1}", size=22, color=ACCENT).move_to(checks[0])),
                 ])
                 if i:
                     animations.append(left_edges[left_value].animate.set_color(ACCENT))
-            self.play(*animations, run_time=0.42)
+            self.play(*animations, run_time=0.40)
+
         complexity = VGroup(
-            T("O(log n) average", size=21, color=ACCENT).move_to([-3.4, -3.20, 0]),
-            T("O(n) worst case", size=21, color=ALERT).move_to([3.4, -3.20, 0]),
+            T("O(log n) average", size=20, color=ACCENT).move_to([-3.4, -2.92, 0]),
+            T("O(n) worst case", size=20, color=ALERT).move_to([3.4, -2.92, 0]),
         )
-        measured = T("Measured at 10,000 books: 179× slower", size=17, color=DIM).to_edge(DOWN, buff=0.20)
+        measured = T(
+            "Measured at 10,000 books: height 30 → 10,000  ·  179× slower (0.09 ms → 16.60 ms)",
+            size=16, color=DIM,
+        ).to_edge(DOWN, buff=0.32)
         self.play(FadeIn(complexity, measured), run_time=0.4)
         self.wait(2.0)
 
 
+# -----------------------------------------------------------------------------
+# SLIDE 6b: HASH COLLISIONS
+# -----------------------------------------------------------------------------
 class Slide06bHashCollisions(Scene):
     def construct(self):
-        self.play(FadeIn(header("Hash Map: Colliding Keys")), run_time=0.4)
-        formula = T("key % 7", size=27, color=FG).move_to([0, 2.30, 0])
+        h = header("Hash Map Break Test: Colliding Keys")
+        sub = subtitle("Keys sharing the same remainder (multiples of table size) all pile into bucket [0]", h)
+        self.play(FadeIn(h, sub), run_time=0.4)
+
+        formula = T("key % 7", size=26, color=FG).move_to([0, 2.05, 0])
         buckets = VGroup(*[
-            VGroup(tile(0.85, 0.40), T(f"[{i}]", size=18, color=DIM)).move_to([-5.4, 1.10-i*0.46, 0])
+            VGroup(tile(0.85, 0.38), T(f"[{i}]", size=17, color=DIM)).move_to([-5.4, 1.25 - i * 0.42, 0])
             for i in range(7)
         ])
-        chain_count = T("Chain: 0", size=24, color=DIM).move_to([0, -2.25, 0])
+        chain_count = T("Chain: 0", size=23, color=DIM).move_to([-1.75, -1.95, 0])
         self.play(FadeIn(formula, buckets, chain_count), run_time=0.5)
 
         nodes = []
+
         def make_arrows():
             if not nodes:
                 return VGroup()
@@ -469,61 +565,111 @@ class Slide06bHashCollisions(Scene):
                 Arrow(a.get_right(), b.get_left(), buff=0.07, color=ALERT, stroke_width=2.2, max_tip_length_to_length_ratio=0.25)
                 for a, b in points
             ])
+
         arrows = always_redraw(make_arrows)
         self.add(arrows)
 
         for value in [7, 14, 21, 28, 35, 42]:
-            self.play(Transform(formula, T(f"{value} % 7 = 0", size=27, color=ALERT).move_to(formula)), run_time=0.3)
-            new_node = VGroup(tile(1.05, 0.62, BG_TILE_HI), T(str(value), size=24, color=FG)).move_to([-3.85, 1.95, 0]).set_z_index(2)
-            self.play(FadeIn(new_node), run_time=0.2)
+            self.play(Transform(formula, T(f"{value} % 7 = 0", size=26, color=ALERT).move_to(formula)), run_time=0.28)
+            new_node = VGroup(tile(1.05, 0.60, BG_TILE_HI), T(str(value), size=23, color=FG)).move_to([-3.85, 1.95, 0]).set_z_index(2)
+            self.play(FadeIn(new_node), run_time=0.18)
             nodes.insert(0, new_node)
-            self.play(*[
-                node.animate.move_to([-3.85+i*1.48, 1.10, 0]) for i, node in enumerate(nodes)
-            ], buckets[0][0].animate.set_fill("#3B1615"), buckets[0][1].animate.set_color(ALERT), Transform(chain_count, T(f"Chain: {len(nodes)}", size=24, color=ALERT).move_to(chain_count)), run_time=0.6)
-        self.wait(0.6)
+            self.play(
+                *[node.animate.move_to([-3.85 + i * 1.48, 1.25, 0]) for i, node in enumerate(nodes)],
+                buckets[0][0].animate.set_fill(BG_ALERT),
+                buckets[0][1].animate.set_color(ALERT),
+                Transform(chain_count, T(f"Chain: {len(nodes)}", size=23, color=ALERT).move_to(chain_count)),
+                run_time=0.55,
+            )
+        self.wait(0.5)
 
-        checks = T("Checks: 0", size=24, color=ALERT).move_to([0, -2.85, 0])
-        self.play(Transform(formula, T("Find #7", size=27, color=FG).move_to(formula)), FadeIn(checks), run_time=0.4)
+        checks = T("Checks: 0", size=23, color=ALERT).move_to([1.75, -1.95, 0])
+        self.play(Transform(formula, T("Find #7 (tail of chain)", size=25, color=FG, weight=BOLD).move_to(formula)), FadeIn(checks), run_time=0.4)
         for i, node in enumerate(nodes):
-            self.play(node[0].animate.set_fill(ACCENT if i == len(nodes)-1 else ALERT), node[1].animate.set_color(BLACK), Transform(checks, T(f"Checks: {i+1}", size=24, color=ALERT).move_to(checks)), run_time=0.45)
-        complexity = T("O(1) average → O(n) worst case", size=21, color=FG).move_to([0, -3.35, 0])
-        measured = T("Measured at 10,000 books: 287× slower", size=17, color=DIM).to_edge(DOWN, buff=0.20)
+            self.play(
+                node[0].animate.set_fill(ACCENT if i == len(nodes) - 1 else ALERT),
+                node[1].animate.set_color(BLACK),
+                Transform(checks, T(f"Checks: {i + 1}", size=23, color=ALERT).move_to(checks)),
+                run_time=0.42,
+            )
+
+        complexity = T("O(1) average  →  O(n) worst case", size=21, color=FG).move_to([0, -2.65, 0])
+        measured = T(
+            "Measured at 10,000 books (multiples of 20,011): max chain 1 → 10,000  ·  287× slower (0.03 ms → 8.48 ms)",
+            size=16, color=DIM,
+        ).to_edge(DOWN, buff=0.35)
         self.play(FadeIn(complexity, measured), run_time=0.4)
         self.wait(2.0)
 
 
+# -----------------------------------------------------------------------------
+# SLIDE 6c: ARRAY CAPACITY & SHIFTING
+# -----------------------------------------------------------------------------
 class Slide06cArrayCapacity(Scene):
     def construct(self):
-        self.play(FadeIn(header("Array: Full Capacity")), run_time=0.4)
-        count = T("Stored: 0 / 5", size=27, color=FG).move_to([0, 2.30, 0])
+        h = header("Array Break Test: Capacity & Shifting")
+        sub = subtitle("Fixed-size array (capacity = 5): overflow is rejected, and removing a book shifts others left", h)
+        self.play(FadeIn(h, sub), run_time=0.4)
+
+        count = T("Stored: 0 / 5", size=25, color=FG).move_to([0, 2.00, 0])
         xs = [-4.4, -2.2, 0, 2.2, 4.4]
-        slots = VGroup(*[tile(1.65, 1.0).move_to([x, 0, 0]) for x in xs])
-        indices = VGroup(*[T(str(i), size=17, color=DIM).move_to([x, -0.80, 0]) for i, x in enumerate(xs)])
+        slots = VGroup(*[tile(1.65, 0.96).move_to([x, 0.25, 0]) for x in xs])
+        indices = VGroup(*[T(str(i), size=16, color=DIM).move_to([x, -0.52, 0]) for i, x in enumerate(xs)])
         self.play(FadeIn(count, slots, indices), run_time=0.5)
+
         books = {}
-        for i, value in enumerate(range(101,106)):
-            book = VGroup(tile(1.65, 1.0, ACCENT), T(str(value), size=28, color=BLACK)).move_to([0, 1.45, 0])
+        for i, value in enumerate(range(101, 106)):
+            book = VGroup(tile(1.65, 0.96, ACCENT), T(str(value), size=27, color=BLACK)).move_to([0, 1.40, 0])
             books[value] = book
-            self.play(FadeIn(book), run_time=0.2)
-            self.play(book.animate.move_to([xs[i], 0, 0]), Transform(count, T(f"Stored: {i+1} / 5", size=27, color=FG).move_to(count)), run_time=0.45)
+            self.play(FadeIn(book), run_time=0.18)
+            self.play(
+                book.animate.move_to([xs[i], 0.25, 0]),
+                Transform(count, T(f"Stored: {i + 1} / 5", size=25, color=FG).move_to(count)),
+                run_time=0.42,
+            )
 
-        pending = VGroup(tile(1.25, 0.85, BG_TILE_HI), T("106", size=25, color=FG)).move_to([0,1.45,0])
-        result = T("add(106)", size=27, color=FG).move_to([0,-1.85,0])
+        pending = VGroup(tile(1.25, 0.82, BG_TILE_HI), T("106", size=24, color=FG)).move_to([0, 1.40, 0])
+        result = T("add(106)", size=25, color=FG).move_to([0, -1.28, 0])
         self.play(FadeIn(pending, result), run_time=0.3)
-        self.play(pending.animate.move_to([5.95,0,0]), run_time=0.6)
+        self.play(pending.animate.move_to([5.95, 0.25, 0]), run_time=0.55)
         rejected = Cross(pending, stroke_color=ALERT, stroke_width=4)
-        self.play(Create(rejected), Transform(result,T("add(106) → false",size=27,color=ALERT).move_to(result)), run_time=0.5)
-        self.wait(1.0)
+        self.play(Create(rejected), Transform(result, T("add(106) → false (array full)", size=25, color=ALERT).move_to(result)), run_time=0.5)
+        self.wait(0.9)
 
-        self.play(FadeOut(rejected),pending.animate.move_to([0,1.45,0]),Transform(result,T("remove(102)",size=27,color=FG).move_to(result)),books[102][0].animate.set_fill(ALERT), run_time=0.5)
+        self.play(
+            FadeOut(rejected),
+            pending.animate.move_to([0, 1.40, 0]),
+            Transform(result, T("remove(102)  →  free slot & shift left", size=24, color=FG).move_to(result)),
+            books[102][0].animate.set_fill(ALERT),
+            run_time=0.5,
+        )
         self.play(FadeOut(books[102]), run_time=0.35)
-        shift_note = T("Shift left",size=22,color=DIM).move_to([0,-2.65,0])
-        self.play(FadeIn(shift_note), *[books[value].animate.set_x(xs[value-102]) for value in [103,104,105]],Transform(count,T("Stored: 4 / 5",size=27,color=FG).move_to(count)),run_time=0.9)
-        self.wait(0.5)
-        self.play(FadeOut(shift_note),pending.animate.move_to([xs[-1],0,0]),run_time=0.6)
-        self.play(pending[0].animate.set_fill(ACCENT).stretch_to_fit_width(1.65).stretch_to_fit_height(1.0), pending[1].animate.set_color(BLACK),Transform(count,T("Stored: 5 / 5",size=27,color=FG).move_to(count)),Transform(result,T("add(106) → true",size=27,color=ACCENT).move_to(result)),run_time=0.5)
-        complexity = T("Remove: O(n) shift    Append: O(1)",size=21,color=DIM).move_to([0,-3.15,0])
-        self.play(FadeIn(complexity),run_time=0.4)
+        self.play(
+            *[books[value].animate.set_x(xs[value - 102]) for value in [103, 104, 105]],
+            Transform(count, T("Stored: 4 / 5", size=25, color=FG).move_to(count)),
+            run_time=0.85,
+        )
+        self.wait(0.4)
+        self.play(pending.animate.move_to([xs[-1], 0.25, 0]), run_time=0.55)
+        self.play(
+            pending[0].animate.set_fill(ACCENT).stretch_to_fit_width(1.65).stretch_to_fit_height(0.96),
+            pending[1].animate.set_color(BLACK),
+            Transform(count, T("Stored: 5 / 5", size=25, color=FG).move_to(count)),
+            Transform(result, T("add(106) → true (after O(n) shift)", size=24, color=ACCENT).move_to(result)),
+            run_time=0.45,
+        )
+
+        # Keep both limitations clearly visible on the held final frame
+        pill1_bg = tile(5.6, 0.72, BG_ALERT)
+        pill1 = VGroup(pill1_bg, T("1. Full capacity: add() returns false", size=18, color=ALERT, weight=BOLD))
+        pill2_bg = tile(5.6, 0.72, BG_TILE)
+        pill2 = VGroup(pill2_bg, T("2. Removal: O(n) left-shift to close gap", size=18, color=FG))
+        summary = VGroup(pill1, pill2).arrange(RIGHT, buff=0.35).move_to([0, -2.38, 0])
+        measured = T(
+            "Measured break test (capacity = 100): 100 books added, 101st book rejected (false)",
+            size=16, color=DIM,
+        ).to_edge(DOWN, buff=0.32)
+        self.play(FadeIn(summary, measured), run_time=0.45)
         self.wait(2.0)
 
 
@@ -533,7 +679,10 @@ class Slide06cArrayCapacity(Scene):
 class Slide07SearchRace(Scene):
     def construct(self):
         h = header("Linear Search vs Binary Search")
-        self.play(FadeIn(h), run_time=0.4)
+        sub = subtitle("16 sorted books — Binary Search cuts the remaining search space in half every check", h)
+        target_bg = tile(2.55, 0.56, BG_ACCENT)
+        target_badge = VGroup(target_bg, T("Target: Book #15", size=18, color=ACCENT, weight=BOLD)).to_edge(UP, buff=0.44).to_edge(RIGHT, buff=0.72)
+        self.play(FadeIn(h, sub, target_badge), run_time=0.45)
 
         n = 16
         cw, gap = 0.66, 0.06
@@ -542,18 +691,18 @@ class Slide07SearchRace(Scene):
         def build_row(y):
             row = VGroup()
             for i in range(n):
-                g = VGroup(tile(cw, 0.60, BG_TILE), T(str(i + 1), size=18, color=FG))
+                g = VGroup(tile(cw, 0.58, BG_TILE), T(str(i + 1), size=18, color=FG))
                 g.move_to([sx + i * (cw + gap), y, 0])
                 row.add(g)
             return row
 
-        l_lin = T("Linear Search (checks one by one)", size=22, color=FG, weight=BOLD).move_to([sx - 0.33, 2.15, 0], aligned_edge=LEFT)
-        c_lin = T("Checks: 0", size=21, color=ALERT, weight=BOLD).move_to([-sx + 0.33, 2.15, 0], aligned_edge=RIGHT)
-        r_lin = build_row(1.35)
+        l_lin = T("Linear Search (checks one by one)", size=21, color=FG, weight=BOLD).move_to([sx - 0.33, 1.85, 0], aligned_edge=LEFT)
+        c_lin = T("Checks: 0", size=21, color=ALERT, weight=BOLD).move_to([-sx + 0.33, 1.85, 0], aligned_edge=RIGHT)
+        r_lin = build_row(1.08)
 
-        l_bin = T("Binary Search (cuts search space in half)", size=22, color=ACCENT, weight=BOLD).move_to([sx - 0.33, -0.15, 0], aligned_edge=LEFT)
-        c_bin = T("Checks: 0", size=21, color=ACCENT, weight=BOLD).move_to([-sx + 0.33, -0.15, 0], aligned_edge=RIGHT)
-        r_bin = build_row(-0.95)
+        l_bin = T("Binary Search (halves sorted range)", size=21, color=ACCENT, weight=BOLD).move_to([sx - 0.33, -0.22, 0], aligned_edge=LEFT)
+        c_bin = T("Checks: 0", size=21, color=ACCENT, weight=BOLD).move_to([-sx + 0.33, -0.22, 0], aligned_edge=RIGHT)
+        r_bin = build_row(-0.98)
 
         self.play(FadeIn(l_lin, c_lin, r_lin, l_bin, c_bin, r_bin), run_time=0.6)
         self.wait(0.35)
@@ -572,9 +721,9 @@ class Slide07SearchRace(Scene):
                 if mid == 14:
                     anims += [r_bin[mid][0].animate.set_fill(ACCENT, opacity=1.0), r_bin[mid][1].animate.set_color(BLACK)]
                 else:
-                    anims.append(r_bin[mid][0].animate.set_fill(ACCENT, opacity=0.3))
+                    anims.append(r_bin[mid][0].animate.set_fill(ACCENT, opacity=0.35))
                     for d in disc:
-                        anims.append(r_bin[d].animate.set_opacity(0.15))
+                        anims.append(r_bin[d].animate.set_opacity(0.30))
                 anims.append(Transform(c_bin, T(f"Checks: {step + 1}", size=21, color=ACCENT, weight=BOLD).move_to(c_bin, aligned_edge=RIGHT)))
 
             self.play(*anims, run_time=0.42 if step < 4 else 0.14)
@@ -585,8 +734,11 @@ class Slide07SearchRace(Scene):
             T("while Binary checks at most", size=21, color=DIM),
             T("14", size=23, color=ACCENT, weight=BOLD),
             T("(714× fewer)", size=21, color=FG),
-        ).arrange(RIGHT, buff=0.16).move_to([0, -2.50, 0])
-        note = T("Binary Search only works if the book list is already sorted first.", size=18, color=DIM).to_edge(DOWN, buff=0.4)
+        ).arrange(RIGHT, buff=0.16).move_to([0, -2.42, 0])
+        note = T(
+            "Prerequisite: Binary Search only works on a sorted list — which is why sorting speed matters next.",
+            size=17, color=DIM,
+        ).to_edge(DOWN, buff=0.38)
         self.play(FadeIn(res, note, shift=UP * 0.12), run_time=0.5)
         self.wait(1.6)
 
@@ -597,29 +749,30 @@ class Slide07SearchRace(Scene):
 class Slide08SortingRace(Scene):
     def construct(self):
         h = header("Sorting Race: Reverse-Ordered Books")
-        div = Line(UP * 2.45, DOWN * 2.1, color=LINE_COL, stroke_width=1.2)
-        self.play(FadeIn(h, div), run_time=0.45)
+        sub = subtitle("Worst case for Insertion Sort — 8 books animated · timings measured at N = 10,000", h)
+        div = Line(UP * 2.20, DOWN * 2.15, color=LINE_COL, stroke_width=1.2)
+        self.play(FadeIn(h, sub, div), run_time=0.45)
 
-        t_ins = T("Insertion Sort  O(n²)", size=25, color=FG, weight=BOLD).move_to([-3.3, 2.25, 0])
-        t_mrg = T("Merge Sort  O(n log n)", size=25, color=ACCENT, weight=BOLD).move_to([3.3, 2.25, 0])
-        c_ins = T("Comparisons: 0", size=19, color=DIM).move_to([-3.3, 1.75, 0])
-        c_mrg = T("Comparisons: 0", size=19, color=DIM).move_to([3.3, 1.75, 0])
+        t_ins = T("Insertion Sort  O(n²)", size=25, color=FG, weight=BOLD).move_to([-3.35, 2.00, 0])
+        t_mrg = T("Merge Sort  O(n log n)", size=25, color=ACCENT, weight=BOLD).move_to([3.35, 2.00, 0])
+        c_ins = T("Comparisons: 0", size=19, color=DIM).move_to([-3.35, 1.50, 0])
+        c_mrg = T("Comparisons: 0", size=19, color=DIM).move_to([3.35, 1.50, 0])
 
         init_vals = [8, 7, 6, 5, 4, 3, 2, 1]
-        bw, bgap, by = 0.46, 0.14, -1.65
+        bw, bgap, by = 0.46, 0.14, -1.80
 
         def make_bars(cx, col, op=1.0):
             bars = []
             xs = [cx + (i - 3.5) * (bw + bgap) for i in range(8)]
             for i, v in enumerate(init_vals):
-                bh = 0.32 * v
+                bh = 0.28 * v
                 r = tile(bw, bh, col, opacity=op).move_to([xs[i], by + bh / 2, 0])
                 num = T(str(v), size=16, color=DIM).next_to(r, DOWN, buff=0.10)
                 bars.append(VGroup(r, num))
             return bars, xs
 
-        ins_bars, ins_xs = make_bars(-3.3, ALERT, op=0.85)
-        mrg_bars, mrg_xs = make_bars(3.3, ACCENT, op=0.95)
+        ins_bars, ins_xs = make_bars(-3.35, ALERT, op=0.85)
+        mrg_bars, mrg_xs = make_bars(3.35, ACCENT, op=0.95)
         self.play(FadeIn(t_ins, t_mrg, c_ins, c_mrg, *ins_bars, *mrg_bars), run_time=0.6)
         self.wait(0.35)
 
@@ -656,68 +809,104 @@ class Slide08SortingRace(Scene):
             self.play(*anims, run_time=0.22 if idx < 10 else 0.10)
 
             if idx == 8:
-                done_m = T("0.35 ms for 10,000 books (105× faster)", size=18, color=ACCENT, weight=BOLD).move_to([3.3, 1.28, 0])
+                done_m = T("10k books: 0.35 ms · 64.6k checks (105× faster)", size=17, color=ACCENT, weight=BOLD).move_to([3.35, 1.00, 0])
                 self.play(FadeIn(done_m), run_time=0.22)
 
-        done_i = T("36.54 ms for 10,000 books", size=18, color=ALERT, weight=BOLD).move_to([-3.3, 1.28, 0])
+        done_i = T("10k books: 36.54 ms · 49.99M checks", size=17, color=ALERT, weight=BOLD).move_to([-3.35, 1.00, 0])
         self.play(FadeIn(done_i), run_time=0.25)
 
-        twist = T("On already-sorted books, Insertion Sort wins (0.014 ms vs 0.382 ms) because it stops early.", size=19, color=FG).to_edge(DOWN, buff=0.55)
+        twist = T(
+            "Twist: on already-sorted books, Insertion Sort wins (0.014 ms vs 0.382 ms) by stopping early in O(n).",
+            size=18, color=FG,
+        ).to_edge(DOWN, buff=0.45)
         self.play(FadeIn(twist, shift=UP * 0.12), run_time=0.45)
         self.wait(1.6)
 
 
 # -----------------------------------------------------------------------------
-# LIVE DEMO: a short visual cue to switch to the Java debugger.
+# SLIDE 11: LIVE DEBUGGER DEMO (Alt-Tab Cue for Demo.java)
 # -----------------------------------------------------------------------------
 class Slide08eLiveDemo(Scene):
     def construct(self):
-        self.play(FadeIn(header("Live Demo")), run_time=0.4)
-        values = [105, 102, 108, 101, 110, 104, 107, 103, 109, 106]
-        xs = [(i - 4.5) * 1.12 for i in range(10)]
+        h = header("Live Debugger Demo")
+        sub = subtitle("Alt-tabbing to the Java debugger  —  Demo.java (5 books, 3 hash buckets)", h)
+        self.play(FadeIn(h, sub), run_time=0.4)
+
+        values = [105, 102, 108, 101, 104]
+        xs = [(i - 2.0) * 1.45 for i in range(5)]
         books = {
-            value: VGroup(tile(0.94, 0.78), T(str(value), size=25)).move_to([xs[i], 0, 0])
+            value: VGroup(tile(1.15, 0.78), T(str(value), size=26)).move_to([xs[i], 1.45, 0])
             for i, value in enumerate(values)
         }
-        self.play(LaggedStart(*[FadeIn(book, shift=UP*0.15) for book in books.values()], lag_ratio=0.08), run_time=0.9)
-        self.wait(0.4)
-        self.play(*[books[value].animate.set_x(xs[i]) for i, value in enumerate(sorted(values))], run_time=1.0)
-        self.play(books[104][0].animate.set_fill(ACCENT), books[104][1].animate.set_color(BLACK), run_time=0.4)
+        self.play(LaggedStart(*[FadeIn(book, shift=UP * 0.15) for book in books.values()], lag_ratio=0.08), run_time=0.75)
+        self.play(*[books[value].animate.set_x(xs[i]) for i, value in enumerate(sorted(values))], run_time=0.85)
+        self.play(books[104][0].animate.set_fill(ACCENT), books[104][1].animate.set_color(BLACK), run_time=0.35)
+
+        steps = [
+            ("1. Inspect Structures", "Expand array, tree, and 3-bucket map (with collisions)"),
+            ("2. Find & Remove", "Find #104, remove #105 — array shift & root change"),
+            ("3. Sort Counts", "Compare insertionCount vs mergeCount on same copy"),
+            ("4. Search Counts", "Find #108 — compare linear vs binary comparisons"),
+        ]
+        cards = VGroup()
+        for title_s, body_s in steps:
+            bg = tile(6.05, 1.05, BG_TILE)
+            t1 = T(title_s, size=20, color=ACCENT, weight=BOLD).move_to(bg.get_left() + RIGHT * 0.28 + UP * 0.22, aligned_edge=LEFT)
+            t2 = T(body_s, size=14, color=FG).move_to(bg.get_left() + RIGHT * 0.28 + DOWN * 0.22, aligned_edge=LEFT)
+            cards.add(VGroup(bg, t1, t2))
+
+        grid = VGroup(
+            VGroup(cards[0], cards[1]).arrange(RIGHT, buff=0.30),
+            VGroup(cards[2], cards[3]).arrange(RIGHT, buff=0.30),
+        ).arrange(DOWN, buff=0.28).move_to([0, -1.05, 0])
+
+        self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.14) for c in cards], lag_ratio=0.12), run_time=0.8)
+
+        bp = T(
+            "Breakpoints: array.find(104)   ·   Sorting.insertionSort   ·   Searching.linearSearch",
+            size=16, color=DIM,
+        ).to_edge(DOWN, buff=0.35)
+        self.play(FadeIn(bp), run_time=0.4)
         self.wait(2.0)
 
 
+# -----------------------------------------------------------------------------
+# SLIDE 12: RECOMMENDATION
+# -----------------------------------------------------------------------------
 class Slide09Recommendation(Scene):
     def construct(self):
         h = header("Our Recommendation for Riverside Library")
-        self.play(FadeIn(h), run_time=0.4)
+        sub = subtitle("Matched to the library's main workload: fast desk lookups, sorted search, and predictable re-sorting", h)
+        self.play(FadeIn(h, sub), run_time=0.4)
 
         recs = [
-            ("DATA STRUCTURE", "Hash Map", "43× faster lookups than Array", "234× faster removals than Array"),
-            ("SEARCH", "Binary Search", "At most 14 checks for 10k books", "714× fewer checks than Linear"),
-            ("SORT", "Merge Sort", "105× faster on reverse-ordered data", "Predictable O(n log n) speed"),
+            ("DATA STRUCTURE", "Hash Map", "Desk lookups & checkout", "43× faster lookups than Array", "234× faster removals than Array"),
+            ("SEARCH", "Binary Search", "Sorted catalogue queries", "At most 14 checks for 10k books", "714× fewer checks than Linear"),
+            ("SORT", "Merge Sort", "Re-sorting any input order", "105× faster on reverse-ordered data", "Predictable O(n log n) speed"),
         ]
         cols = VGroup()
-        for k, v, d1, d2 in recs:
-            bg = tile(4.05, 2.55, BG_TILE)
-            k_t = T(k, size=15, color=DIM, weight=BOLD).move_to(bg.get_top() + DOWN * 0.45)
-            v_t = T(v, size=33, color=ACCENT, weight=BOLD).move_to(bg.get_center() + UP * 0.18)
-            d_grp = VGroup(T(d1, size=16, color=FG), T(d2, size=16, color=DIM)).arrange(DOWN, buff=0.10).move_to(bg.get_bottom() + UP * 0.58)
-            cols.add(VGroup(bg, k_t, v_t, d_grp))
+        for k, v, role_s, d1, d2 in recs:
+            bg = tile(4.05, 2.75, BG_TILE)
+            k_t = T(k, size=14, color=DIM, weight=BOLD).move_to(bg.get_top() + DOWN * 0.38)
+            v_t = T(v, size=32, color=ACCENT, weight=BOLD).move_to(bg.get_center() + UP * 0.36)
+            r_t = T(role_s, size=15, color=DIM).move_to(bg.get_center() + DOWN * 0.14)
+            d_grp = VGroup(T(d1, size=16, color=FG), T(d2, size=16, color=DIM)).arrange(DOWN, buff=0.08).move_to(bg.get_bottom() + UP * 0.52)
+            cols.add(VGroup(bg, k_t, v_t, r_t, d_grp))
 
-        cols.arrange(RIGHT, buff=0.30).move_to([0, 0.55, 0])
+        cols.arrange(RIGHT, buff=0.30).move_to([0, 0.38, 0])
         self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.2) for c in cols], lag_ratio=0.15), run_time=0.85)
 
-        rule = Line(LEFT * 6.1, RIGHT * 6.1, color=LINE_COL, stroke_width=1.2).move_to([0, -1.45, 0])
-        lim_lbl = T("When to switch", size=21, color=ALERT, weight=BOLD).move_to([0, -2.02, 0])
+        rule = Line(LEFT * 6.1, RIGHT * 6.1, color=LINE_COL, stroke_width=1.2).move_to([0, -1.52, 0])
+        lim_lbl = T("When to switch", size=21, color=ALERT, weight=BOLD).move_to([0, -2.06, 0])
         lim_txt = T("If Riverside Library needs range searches (books #2000 to #3000) or grows across branches,", size=18, color=FG)
         lim_txt2 = T("switch from an in-memory Hash Map to a Balanced Tree or B-Tree database.", size=18, color=DIM)
-        lim_grp = VGroup(lim_txt, lim_txt2).arrange(DOWN, buff=0.10).move_to([0, -2.72, 0])
+        lim_grp = VGroup(lim_txt, lim_txt2).arrange(DOWN, buff=0.10).move_to([0, -2.76, 0])
         self.play(Create(rule), FadeIn(lim_lbl, lim_grp), run_time=0.6)
         self.wait(1.6)
 
 
 # -----------------------------------------------------------------------------
-# SLIDE 10: WHAT WE LEARNED & Q&A
+# SLIDE 13: WHAT WE LEARNED & Q&A
 # -----------------------------------------------------------------------------
 class Slide10LearnedQA(Scene):
     def construct(self):
@@ -725,24 +914,24 @@ class Slide10LearnedQA(Scene):
         self.play(FadeIn(h), run_time=0.4)
 
         items = [
-            ("Surprise", "Insertion Sort beat Merge Sort on sorted books (0.014 vs 0.382 ms) by stopping early."),
-            ("Bug Fixed", "Our recursive BST crashed on 10,000 sorted books, so we rewrote it using loops."),
-            ("Next Step", "Make Hash Map resize its buckets automatically as the library catalogue grows."),
+            ("Surprise", "Insertion Sort beat Merge Sort on sorted books (0.014 vs 0.382 ms; 9,999 vs 69,008 checks)."),
+            ("Bug Fixed", "Recursive BST hit StackOverflowError on 10,000 sorted books — rewrote using iterative loops."),
+            ("Next Step", "Add dynamic rehashing (resize buckets at load factor > 0.75) as the catalogue grows."),
         ]
         rows = VGroup()
         for label, body in items:
             l = T(label, size=23, color=ACCENT, weight=BOLD)
-            b = T(body, size=19, color=FG)
-            l.move_to([-5.6, 0, 0], aligned_edge=LEFT)
-            b.move_to([-3.45, 0, 0], aligned_edge=LEFT)
+            b = T(body, size=18, color=FG)
+            l.move_to([-5.85, 0, 0], aligned_edge=LEFT)
+            b.move_to([-3.70, 0, 0], aligned_edge=LEFT)
             rows.add(VGroup(l, b))
 
-        rows.arrange(DOWN, buff=0.65, aligned_edge=LEFT).move_to([0, 0.65, 0])
+        rows.arrange(DOWN, buff=0.65, aligned_edge=LEFT).move_to([0, 0.70, 0])
         self.play(LaggedStart(*[FadeIn(r, shift=RIGHT * 0.15) for r in rows], lag_ratio=0.2), run_time=0.9)
 
-        rule = Line(LEFT * 2.5, RIGHT * 2.5, color=LINE_COL, stroke_width=1.4).move_to([0, -1.50, 0])
+        rule = Line(LEFT * 2.5, RIGHT * 2.5, color=LINE_COL, stroke_width=1.4).move_to([0, -1.45, 0])
         qa1 = T("Thank You", size=34, color=FG, weight=BOLD)
         qa2 = T("Any Questions?", size=26, color=ACCENT)
-        qa = VGroup(qa1, qa2).arrange(DOWN, buff=0.14).move_to([0, -2.45, 0])
+        qa = VGroup(qa1, qa2).arrange(DOWN, buff=0.14).move_to([0, -2.40, 0])
         self.play(Create(rule), FadeIn(qa, shift=UP * 0.15), run_time=0.6)
         self.wait(2.0)
