@@ -1,62 +1,33 @@
-# Live debugger demo
+# Short debugger demo
 
-Compile with debug symbols:
+`Demo.java` is one `main` method with five books.
 
 ```sh
 mkdir -p /tmp/library-demo
 javac -g -d /tmp/library-demo code/*.java
-```
-
-Run once before presenting:
-
-```sh
 java -cp /tmp/library-demo Demo
 ```
 
-It should finish with **All demo checks passed.**
+Debug `Demo.main`. Put breakpoints on `array.find(104)`, `Sorting.insertionSort`, and `Searching.linearSearch`. Step into each operation; all demo variables stay in `main`.
 
-## Presenting in an IDE
+1. Add books. Expand `array`, `tree`, and `map`.
+2. Find #104, then remove #105. Watch the array shift and the tree root change.
+3. Sort identical copies. Compare `insertionCount` and `mergeCount`.
+4. Search sorted books for #108. Compare `linear.comparisons` and `binary.comparisons`.
 
-Open `Demo.java` and start **Debug Demo.main**.
+The map has three buckets, so you can inspect collisions too. Use the existing `Main` program for the longer tests and benchmarks.
 
-Set a breakpoint on the print line inside `checkpoint`.
-
-At each stop, select the calling method in the call stack to inspect its variables. Step out of `checkpoint`, then step into the operation you want to explain.
-
-| Method | What to show |
-| --- | --- |
-| `showStructures` | `bookArray`, `bookTree`, `bookMap`; add, find, display, remove |
-| `showSearching` | `target`, `linearResult`, `binaryResult`; compare their counts |
-| `compareSorts` | `inputOrder`, `insertionBooks`, `mergeBooks`; compare the results |
-| `showArrayLimit` | `smallArray`, `thirdBookAdded`, `booksStored` |
-| `showTreeLimit` | `mixedTree`, `sortedTree`, and their heights: 4 versus 10 |
-| `showHashCollisions` | `spreadMap`, `collisionMap`, and chain lengths: 1 versus 10 |
-
-Start by explaining `main`. Each call introduces one part of the demo.
-
-Step over `createBooks`, `createBook`, and the checking helpers at the bottom of the file. Step into the actual structure/search/sort methods when showing how an algorithm works.
-
-Useful extra breakpoints: `BookArray.remove`, `BookBST.remove`, `BookHashMap.find`, `Searching.binarySearch`, `Sorting.insertionSort`, and `Sorting.merge`.
-
-Binary Search checks that its input is sorted before entering the binary loop. Its reported comparison count covers the binary loop.
-
-## Using jdb
+For `jdb`:
 
 ```sh
 jdb -classpath /tmp/library-demo -sourcepath code Demo
 ```
 
-At the prompt:
-
 ```text
-stop in Demo.checkpoint
+stop in BookArray.find
 run
 up
 locals
 ```
 
-`up` selects the caller. At the first stop, try `dump bookArray`, `dump bookTree`, or `dump bookMap`.
-
-Use `cont` for the next checkpoint, `step` to enter a method, `next` to step over it, and `step up` to finish it.
-
-The demo uses small inputs for readable debugging. `Main` remains the separate timing experiment.
+Use `step` to enter a method, `next` to step over it, and `cont` to continue.
