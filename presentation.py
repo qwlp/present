@@ -354,72 +354,177 @@ class Slide05Benchmarks(Scene):
 # -----------------------------------------------------------------------------
 class Slide06BreakTests(Scene):
     def construct(self):
-        h = header("How Each Structure Breaks")
-        div = Line(UP * 2.4, DOWN * 2.75, color=LINE_COL, stroke_width=1.2)
-        self.play(FadeIn(h, div), run_time=0.45)
-
-        t_l = VGroup(
-            T("BST: Sorted Input", size=24, color=FG, weight=BOLD),
-            T("Tree collapses into a single chain", size=17, color=DIM),
-        ).arrange(DOWN, buff=0.08).move_to([-3.3, 2.25, 0])
-
-        t_r = VGroup(
-            T("Hash Map: Colliding Keys", size=24, color=FG, weight=BOLD),
-            T("All keys pile into bucket 0", size=17, color=DIM),
-        ).arrange(DOWN, buff=0.08).move_to([3.3, 2.25, 0])
-
-        self.play(FadeIn(t_l, t_r), run_time=0.35)
-
-        keys = [101, 102, 103, 104, 105]
-        nodes, edges = [], []
-        sx, sy, dx, dy = -5.1, 1.30, 0.88, -0.62
-        for i, k in enumerate(keys):
-            pos = [sx + i * dx, sy + i * dy, 0]
-            node = VGroup(tile(0.72, 0.44, BG_TILE), T(str(k), size=18, color=FG)).move_to(pos).set_z_index(2)
-            if i > 0:
-                prev = [sx + (i - 1) * dx, sy + (i - 1) * dy, 0]
-                edge = Line(prev, pos, color=LINE_COL, stroke_width=2.2).set_z_index(0)
-                edges.append(edge)
-                self.play(Create(edge), FadeIn(node, scale=0.9), run_time=0.3)
-            else:
-                self.play(FadeIn(node, scale=0.9), run_time=0.3)
-            nodes.append(node)
-
-        self.play(
-            *[n[0].animate.set_fill("#3B1615", opacity=1.0) for n in nodes],
-            *[n[1].animate.set_color(ALERT) for n in nodes],
-            *[e.animate.set_color(ALERT) for e in edges],
-            run_time=0.45,
+        self.play(FadeIn(header("BST: Sorted Input")), run_time=0.4)
+        divider = Line([0, 1.15, 0], [0, -3.0, 0], color=LINE_COL, stroke_width=1.2)
+        labels = VGroup(
+            T("Mixed order", size=25, color=ACCENT).move_to([-3.4, 2.35, 0]),
+            T("Sorted order", size=25, color=ALERT).move_to([3.4, 2.35, 0]),
         )
-        kl = VGroup(
-            T("Tree height jumped from 30 to 10,000", size=18, color=DIM),
-            T("179× slower lookups", size=28, color=ALERT, weight=BOLD),
-        ).arrange(DOWN, buff=0.10).move_to([-3.3, -2.45, 0])
-        self.play(FadeIn(kl, shift=UP * 0.12), run_time=0.4)
+        self.play(FadeIn(labels), Create(divider), run_time=0.4)
 
-        buckets = VGroup()
-        for b in range(4):
-            bg = tile(0.76, 0.50, "#3B1615" if b == 0 else BG_TILE, opacity=1.0)
-            lb = T(f"[{b}]", size=18, color=ALERT if b == 0 else DIM, weight=BOLD if b == 0 else NORMAL)
-            buckets.add(VGroup(bg, lb).move_to([1.15, 1.30 - b * 0.64, 0]))
-        self.play(FadeIn(buckets), run_time=0.35)
+        mixed = [104, 102, 106, 101, 103, 105, 107]
+        ordered = list(range(101, 108))
+        input_rows = []
+        for cx, values in [(-3.4, mixed), (3.4, ordered)]:
+            row = VGroup(*[
+                VGroup(tile(0.58, 0.35), T(str(v), size=14)) for v in values
+            ]).arrange(RIGHT, buff=0.08).move_to([cx, 1.70, 0])
+            input_rows.append(row)
+        self.play(FadeIn(*input_rows), run_time=0.4)
 
-        prev_r = buckets[0][0].get_right()
-        for i, ck in enumerate(["20k", "40k", "60k", "80k"]):
-            node = VGroup(tile(0.74, 0.46, "#3B1615", opacity=1.0), T(ck, size=17, color=ALERT, weight=BOLD)).move_to([2.52 + i * 1.16, 1.30, 0])
-            arr = Arrow(prev_r, node[0].get_left(), buff=0.06, color=ALERT, stroke_width=2.0, max_tip_length_to_length_ratio=0.34)
-            prev_r = node[0].get_right()
-            self.play(GrowArrow(arr), FadeIn(node, shift=RIGHT * 0.12), run_time=0.32)
+        left_positions = {
+            104: [-3.4, 0.90, 0],
+            102: [-4.7, -0.05, 0], 106: [-2.1, -0.05, 0],
+            101: [-5.35, -1.0, 0], 103: [-4.05, -1.0, 0],
+            105: [-2.75, -1.0, 0], 107: [-1.45, -1.0, 0],
+        }
+        parents = {102:104, 106:104, 101:102, 103:102, 105:106, 107:106}
+        left_nodes, right_nodes = {}, {}
+        left_edges, right_edges = {}, {}
+        heights = [
+            T("Height: 0", size=21, color=DIM).move_to([-3.4, -2.15, 0]),
+            T("Height: 0", size=21, color=DIM).move_to([3.4, -2.15, 0]),
+        ]
+        self.play(FadeIn(*heights), run_time=0.3)
 
-        kr = VGroup(
-            T("Longest chain grew from 1 to 10,000", size=18, color=DIM),
-            T("287× slower lookups", size=28, color=ALERT, weight=BOLD),
-        ).arrange(DOWN, buff=0.10).move_to([3.3, -2.45, 0])
-        self.play(FadeIn(kr, shift=UP * 0.12), run_time=0.4)
+        for i, value in enumerate(mixed):
+            left_node = VGroup(tile(0.70, 0.43), T(str(value), size=18)).move_to(left_positions[value]).set_z_index(2)
+            right_value = ordered[i]
+            right_pos = [1.25 + i*0.67, 0.92 - i*0.43, 0]
+            right_node = VGroup(tile(0.65, 0.39), T(str(right_value), size=17)).move_to(right_pos).set_z_index(2)
+            left_nodes[value] = left_node
+            right_nodes[right_value] = right_node
+            animations = [FadeIn(left_node), FadeIn(right_node)]
+            if i:
+                left_edge = Line(left_positions[parents[value]], left_positions[value], color=LINE_COL, stroke_width=2).set_z_index(0)
+                right_edge = Line(right_nodes[ordered[i-1]].get_center(), right_pos, color=LINE_COL, stroke_width=2).set_z_index(0)
+                left_edges[value] = left_edge
+                right_edges[right_value] = right_edge
+                animations.extend([Create(left_edge), Create(right_edge)])
+            left_height = 1 if i == 0 else 2 if i < 3 else 3
+            animations.extend([
+                input_rows[0][i][0].animate.set_fill(ACCENT),
+                input_rows[0][i][1].animate.set_color(BLACK),
+                input_rows[1][i][0].animate.set_fill(ALERT),
+                input_rows[1][i][1].animate.set_color(BLACK),
+                Transform(heights[0], T(f"Height: {left_height}", size=21, color=ACCENT).move_to(heights[0])),
+                Transform(heights[1], T(f"Height: {i+1}", size=21, color=ALERT).move_to(heights[1])),
+            ])
+            self.play(*animations, run_time=0.48)
+        self.wait(0.6)
 
-        foot = T("Fixed-size Array (capacity 100): simply rejects the 101st book.", size=18, color=DIM).to_edge(DOWN, buff=0.35)
-        self.play(FadeIn(foot), run_time=0.35)
-        self.wait(1.6)
+        query = T("Find #107", size=24, color=FG).move_to([0, 1.70, 0])
+        checks = [
+            T("Checks: 0", size=23, color=ACCENT).move_to([-3.4, -2.70, 0]),
+            T("Checks: 0", size=23, color=ALERT).move_to([3.4, -2.70, 0]),
+        ]
+        self.play(FadeOut(*input_rows), FadeIn(query, *checks), run_time=0.4)
+        left_path = [104, 106, 107]
+        for i in range(7):
+            value = ordered[i]
+            animations = [
+                right_nodes[value][0].animate.set_fill(ALERT),
+                right_nodes[value][1].animate.set_color(BLACK),
+                Transform(checks[1], T(f"Checks: {i+1}", size=23, color=ALERT).move_to(checks[1])),
+            ]
+            if i:
+                animations.append(right_edges[value].animate.set_color(ALERT))
+            if i < len(left_path):
+                left_value = left_path[i]
+                animations.extend([
+                    left_nodes[left_value][0].animate.set_fill(ACCENT),
+                    left_nodes[left_value][1].animate.set_color(BLACK),
+                    Transform(checks[0], T(f"Checks: {i+1}", size=23, color=ACCENT).move_to(checks[0])),
+                ])
+                if i:
+                    animations.append(left_edges[left_value].animate.set_color(ACCENT))
+            self.play(*animations, run_time=0.42)
+        complexity = VGroup(
+            T("O(log n) average", size=21, color=ACCENT).move_to([-3.4, -3.20, 0]),
+            T("O(n) worst case", size=21, color=ALERT).move_to([3.4, -3.20, 0]),
+        )
+        measured = T("Measured at 10,000 books: 179× slower", size=17, color=DIM).to_edge(DOWN, buff=0.20)
+        self.play(FadeIn(complexity, measured), run_time=0.4)
+        self.wait(2.0)
+
+
+class Slide06bHashCollisions(Scene):
+    def construct(self):
+        self.play(FadeIn(header("Hash Map: Colliding Keys")), run_time=0.4)
+        formula = T("key % 7", size=27, color=FG).move_to([0, 2.30, 0])
+        buckets = VGroup(*[
+            VGroup(tile(0.85, 0.40), T(f"[{i}]", size=18, color=DIM)).move_to([-5.4, 1.10-i*0.46, 0])
+            for i in range(7)
+        ])
+        chain_count = T("Chain: 0", size=24, color=DIM).move_to([0, -2.25, 0])
+        self.play(FadeIn(formula, buckets, chain_count), run_time=0.5)
+
+        nodes = []
+        def make_arrows():
+            if not nodes:
+                return VGroup()
+            points = [(buckets[0], nodes[0])]
+            points.extend(zip(nodes, nodes[1:]))
+            return VGroup(*[
+                Arrow(a.get_right(), b.get_left(), buff=0.07, color=ALERT, stroke_width=2.2, max_tip_length_to_length_ratio=0.25)
+                for a, b in points
+            ])
+        arrows = always_redraw(make_arrows)
+        self.add(arrows)
+
+        for value in [7, 14, 21, 28, 35, 42]:
+            self.play(Transform(formula, T(f"{value} % 7 = 0", size=27, color=ALERT).move_to(formula)), run_time=0.3)
+            new_node = VGroup(tile(1.05, 0.62, BG_TILE_HI), T(str(value), size=24, color=FG)).move_to([-3.85, 1.95, 0]).set_z_index(2)
+            self.play(FadeIn(new_node), run_time=0.2)
+            nodes.insert(0, new_node)
+            self.play(*[
+                node.animate.move_to([-3.85+i*1.48, 1.10, 0]) for i, node in enumerate(nodes)
+            ], buckets[0][0].animate.set_fill("#3B1615"), buckets[0][1].animate.set_color(ALERT), Transform(chain_count, T(f"Chain: {len(nodes)}", size=24, color=ALERT).move_to(chain_count)), run_time=0.6)
+        self.wait(0.6)
+
+        checks = T("Checks: 0", size=24, color=ALERT).move_to([0, -2.85, 0])
+        self.play(Transform(formula, T("Find #7", size=27, color=FG).move_to(formula)), FadeIn(checks), run_time=0.4)
+        for i, node in enumerate(nodes):
+            self.play(node[0].animate.set_fill(ACCENT if i == len(nodes)-1 else ALERT), node[1].animate.set_color(BLACK), Transform(checks, T(f"Checks: {i+1}", size=24, color=ALERT).move_to(checks)), run_time=0.45)
+        complexity = T("O(1) average → O(n) worst case", size=21, color=FG).move_to([0, -3.35, 0])
+        measured = T("Measured at 10,000 books: 287× slower", size=17, color=DIM).to_edge(DOWN, buff=0.20)
+        self.play(FadeIn(complexity, measured), run_time=0.4)
+        self.wait(2.0)
+
+
+class Slide06cArrayCapacity(Scene):
+    def construct(self):
+        self.play(FadeIn(header("Array: Full Capacity")), run_time=0.4)
+        count = T("Stored: 0 / 5", size=27, color=FG).move_to([0, 2.30, 0])
+        xs = [-4.4, -2.2, 0, 2.2, 4.4]
+        slots = VGroup(*[tile(1.65, 1.0).move_to([x, 0, 0]) for x in xs])
+        indices = VGroup(*[T(str(i), size=17, color=DIM).move_to([x, -0.80, 0]) for i, x in enumerate(xs)])
+        self.play(FadeIn(count, slots, indices), run_time=0.5)
+        books = {}
+        for i, value in enumerate(range(101,106)):
+            book = VGroup(tile(1.65, 1.0, ACCENT), T(str(value), size=28, color=BLACK)).move_to([0, 1.45, 0])
+            books[value] = book
+            self.play(FadeIn(book), run_time=0.2)
+            self.play(book.animate.move_to([xs[i], 0, 0]), Transform(count, T(f"Stored: {i+1} / 5", size=27, color=FG).move_to(count)), run_time=0.45)
+
+        pending = VGroup(tile(1.25, 0.85, BG_TILE_HI), T("106", size=25, color=FG)).move_to([0,1.45,0])
+        result = T("add(106)", size=27, color=FG).move_to([0,-1.85,0])
+        self.play(FadeIn(pending, result), run_time=0.3)
+        self.play(pending.animate.move_to([5.95,0,0]), run_time=0.6)
+        rejected = Cross(pending, stroke_color=ALERT, stroke_width=4)
+        self.play(Create(rejected), Transform(result,T("add(106) → false",size=27,color=ALERT).move_to(result)), run_time=0.5)
+        self.wait(1.0)
+
+        self.play(FadeOut(rejected),pending.animate.move_to([0,1.45,0]),Transform(result,T("remove(102)",size=27,color=FG).move_to(result)),books[102][0].animate.set_fill(ALERT), run_time=0.5)
+        self.play(FadeOut(books[102]), run_time=0.35)
+        shift_note = T("Shift left",size=22,color=DIM).move_to([0,-2.65,0])
+        self.play(FadeIn(shift_note), *[books[value].animate.set_x(xs[value-102]) for value in [103,104,105]],Transform(count,T("Stored: 4 / 5",size=27,color=FG).move_to(count)),run_time=0.9)
+        self.wait(0.5)
+        self.play(FadeOut(shift_note),pending.animate.move_to([xs[-1],0,0]),run_time=0.6)
+        self.play(pending[0].animate.set_fill(ACCENT).stretch_to_fit_width(1.65).stretch_to_fit_height(1.0), pending[1].animate.set_color(BLACK),Transform(count,T("Stored: 5 / 5",size=27,color=FG).move_to(count)),Transform(result,T("add(106) → true",size=27,color=ACCENT).move_to(result)),run_time=0.5)
+        complexity = T("Remove: O(n) shift    Append: O(1)",size=21,color=DIM).move_to([0,-3.15,0])
+        self.play(FadeIn(complexity),run_time=0.4)
+        self.wait(2.0)
 
 
 # -----------------------------------------------------------------------------
