@@ -1230,25 +1230,196 @@ class Slide10LearnedQA(Scene):
         h = header("What We Learned")
         self.play(FadeIn(h), run_time=0.4)
 
-        items = [
-            ("Surprise", "Insertion Sort beat Merge Sort on sorted books (0.014 vs 0.382 ms; 9,999 vs 69,008 checks)."),
-            ("Bug Fixed", "Recursive BST hit StackOverflowError on 10,000 sorted books, so we rewrote it using loops."),
-            ("Next Step", "Add dynamic rehashing (resize buckets at load factor > 0.75) as the catalogue grows."),
-        ]
-        rows = VGroup()
-        for label, body in items:
-            l = T(label, size=23, color=ACCENT, weight=BOLD)
-            b = T(body, size=18, color=FG)
-            l.move_to([-5.85, 0, 0], aligned_edge=LEFT)
-            b.move_to([-3.70, 0, 0], aligned_edge=LEFT)
-            rows.add(VGroup(l, b))
+        card_y = 0.78
+        card_w, card_h = 4.05, 3.55
+        card_xs = [-4.35, 0.0, 4.35]
 
-        rows.arrange(DOWN, buff=0.65, aligned_edge=LEFT).move_to([0, 0.70, 0])
-        self.play(LaggedStart(*[FadeIn(r, shift=RIGHT * 0.15) for r in rows], lag_ratio=0.2), run_time=0.9)
+        def make_card_shell(cx, role_str, title_str):
+            bg = tile(card_w, card_h, BG_TILE).move_to([cx, card_y, 0])
+            role = T(role_str, size=13, color=DIM, weight=BOLD).move_to([cx, card_y + 1.44, 0])
+            title = T(title_str, size=27, color=ACCENT, weight=BOLD).move_to([cx, card_y + 0.98, 0])
+            sep = Line(
+                [cx - 1.68, card_y - 0.88, 0],
+                [cx + 1.68, card_y - 0.88, 0],
+                color=LINE_COL, stroke_width=1.0,
+            )
+            return VGroup(bg, role, title, sep)
 
-        rule = Line(LEFT * 2.5, RIGHT * 2.5, color=LINE_COL, stroke_width=1.4).move_to([0, -1.45, 0])
-        qa1 = T("Thank You", size=34, color=FG, weight=BOLD)
+        def make_stat_pair(cx, left_big, left_sub, right_big, right_sub):
+            s1 = VGroup(
+                T(left_big, size=23, color=FG, weight=BOLD),
+                T(left_sub, size=13, color=DIM),
+            ).arrange(DOWN, buff=0.06).move_to([cx - 0.95, card_y - 1.34, 0])
+            mid_sep = Line(
+                [cx, card_y - 1.06, 0],
+                [cx, card_y - 1.60, 0],
+                color=LINE_COL, stroke_width=1.0,
+            )
+            s2 = VGroup(
+                T(right_big, size=23, color=ACCENT, weight=BOLD),
+                T(right_sub, size=13, color=DIM),
+            ).arrange(DOWN, buff=0.06).move_to([cx + 0.95, card_y - 1.34, 0])
+            return VGroup(s1, mid_sep, s2)
+
+        gfx_y = card_y - 0.04
+
+        # ---- Card 1: Surprise (Insertion Sort beats Merge Sort on sorted input) ----
+        c1_shell = make_card_shell(card_xs[0], "SURPRISE", "Insertion Wins")
+        c1_sub = T("On sorted books (10k)", size=13, color=DIM).move_to([card_xs[0], gfx_y + 0.50, 0])
+
+        bar_left_x = card_xs[0] - 0.76
+        ins_y = gfx_y + 0.08
+        mrg_y = gfx_y - 0.40
+
+        ins_lbl = T("Insertion", size=14, color=ACCENT, weight=BOLD).move_to([bar_left_x - 0.12, ins_y, 0], aligned_edge=RIGHT)
+        mrg_lbl = T("Merge", size=14, color=DIM).move_to([bar_left_x - 0.12, mrg_y, 0], aligned_edge=RIGHT)
+
+        ins_bar = tile(0.20, 0.28, ACCENT).move_to([bar_left_x + 0.10, ins_y, 0])
+        mrg_bar = tile(1.52, 0.28, ALERT, opacity=0.88).move_to([bar_left_x + 0.76, mrg_y, 0])
+
+        ins_val = T("0.014 ms", size=14, color=ACCENT, weight=BOLD).next_to(ins_bar, RIGHT, buff=0.14)
+        mrg_val = T("0.382 ms", size=14, color=DIM).next_to(mrg_bar, RIGHT, buff=0.12)
+
+        c1_stats = make_stat_pair(card_xs[0], "27×", "faster sorted", "O(n)", "early stop")
+
+        # ---- Card 2: Bug Fixed (Recursive BST StackOverflow -> Iterative loop) ----
+        c2_shell = make_card_shell(card_xs[1], "BUG FIXED", "Iterative BST")
+
+        st_cx = card_xs[1] - 1.05
+        st_base_y = gfx_y - 0.58
+        st_frames = VGroup()
+        for i in range(5):
+            f_bg = tile(1.06, 0.15, "#3E4B5E")
+            f_bg.move_to([st_cx, st_base_y + i * 0.19, 0])
+            st_frames.add(f_bg)
+
+        st_limit_y = st_base_y + 3 * 0.19 + 0.095
+        st_limit = DashedLine(
+            [st_cx - 0.68, st_limit_y, 0],
+            [st_cx + 0.68, st_limit_y, 0],
+            color=ALERT, stroke_width=1.8, dash_length=0.10,
+        )
+        st_lbl = T("Recursion", size=13, color=DIM).move_to([st_cx, gfx_y + 0.56, 0])
+
+        fix_arrow = Arrow(
+            [card_xs[1] - 0.28, gfx_y - 0.08, 0],
+            [card_xs[1] + 0.34, gfx_y - 0.08, 0],
+            buff=0, color=ACCENT, stroke_width=2.4, max_tip_length_to_length_ratio=0.30,
+        )
+
+        lp_cx = card_xs[1] + 1.06
+        lp_lbl = T("Loop", size=13, color=ACCENT, weight=BOLD).move_to([lp_cx, gfx_y + 0.56, 0])
+        lp_box = VGroup(
+            tile(1.12, 0.44, BG_ACCENT),
+            T("while", size=16, color=ACCENT, weight=BOLD),
+        ).move_to([lp_cx, gfx_y - 0.08, 0])
+        lp_arc = CurvedArrow(
+            lp_box.get_top() + RIGHT * 0.28 + UP * 0.06,
+            lp_box.get_top() + LEFT * 0.28 + UP * 0.06,
+            angle=1.35, color=ACCENT, stroke_width=2.2, tip_length=0.13,
+        )
+        lp_sub = T("1 frame", size=12, color=DIM).next_to(lp_box, DOWN, buff=0.14)
+
+        c2_stats = make_stat_pair(card_xs[1], "10,000", "sorted depth", "O(1)", "stack space")
+
+        # ---- Card 3: Next Step (Dynamic Rehashing: 4 buckets -> 8 buckets) ----
+        c3_shell = make_card_shell(card_xs[2], "NEXT STEP", "Dynamic Rehash")
+
+        rh_lbl = T("Load > 0.75", size=13, color=DIM).move_to([card_xs[2], gfx_y + 0.54, 0])
+
+        # Initial 4 buckets (packed)
+        b4 = VGroup()
+        for i in range(4):
+            box = tile(0.56, 0.42, "#2C333F")
+            dot = Dot(ORIGIN, radius=0.075, color=FG)
+            if i == 3:
+                dot.set_opacity(0)
+            b4.add(VGroup(box, dot))
+        b4.arrange(RIGHT, buff=0.10).move_to([card_xs[2], gfx_y - 0.08, 0])
+
+        # Target 8 buckets (expanded & spread)
+        b8 = VGroup()
+        filled_8 = {0, 2, 5, 7}
+        for i in range(8):
+            is_filled = i in filled_8
+            box = tile(0.34, 0.42, BG_ACCENT if is_filled else "#262C36")
+            dot = Dot(ORIGIN, radius=0.065, color=ACCENT if is_filled else BG_TILE)
+            if not is_filled:
+                dot.set_opacity(0)
+            b8.add(VGroup(box, dot))
+        b8.arrange(RIGHT, buff=0.07).move_to([card_xs[2], gfx_y - 0.08, 0])
+
+        rh_sub = T("4 buckets", size=13, color=DIM).move_to([card_xs[2], gfx_y - 0.56, 0])
+        c3_stats = make_stat_pair(card_xs[2], "> 0.75", "load trigger", "2×", "bucket resize")
+
+        # Reveal card shells + starting visuals
+        self.play(
+            LaggedStart(
+                FadeIn(c1_shell, c1_sub, ins_lbl, mrg_lbl, shift=UP * 0.18),
+                FadeIn(c2_shell, st_lbl, st_limit, shift=UP * 0.18),
+                FadeIn(c3_shell, rh_lbl, b4, rh_sub, shift=UP * 0.18),
+                lag_ratio=0.14,
+            ),
+            run_time=0.80,
+        )
+
+        # Animate Card 1: Sorted speed race
+        self.play(
+            GrowFromEdge(ins_bar, LEFT),
+            GrowFromEdge(mrg_bar, LEFT),
+            run_time=0.55,
+        )
+        self.play(
+            FadeIn(ins_val, mrg_val, shift=RIGHT * 0.08),
+            FadeIn(c1_stats, shift=UP * 0.10),
+            run_time=0.38,
+        )
+
+        # Animate Card 2: Recursive stack piles up & overflows -> switches to iterative loop
+        self.play(
+            LaggedStart(
+                *[FadeIn(f, shift=UP * 0.10) for f in st_frames],
+                lag_ratio=0.14,
+            ),
+            run_time=0.55,
+        )
+        self.play(
+            st_frames[3].animate.set_fill(ALERT, opacity=0.95),
+            st_frames[4].animate.set_fill(ALERT, opacity=1.0),
+            Transform(st_lbl, T("StackOverflow!", size=13, color=ALERT, weight=BOLD).move_to(st_lbl)),
+            run_time=0.32,
+        )
+        self.play(
+            GrowArrow(fix_arrow),
+            FadeIn(lp_lbl, lp_box, lp_sub, shift=LEFT * 0.12),
+            run_time=0.45,
+        )
+        self.play(
+            Create(lp_arc),
+            FadeIn(c2_stats, shift=UP * 0.10),
+            run_time=0.40,
+        )
+
+        # Animate Card 3: Bucket hits > 0.75 load -> flashes coral -> rehashes to 8 cyan buckets
+        self.play(
+            b4[3][1].animate.set_opacity(1.0).set_color(ALERT),
+            *[b4[i][0].animate.set_fill(BG_ALERT) for i in range(4)],
+            *[b4[i][1].animate.set_color(ALERT) for i in range(3)],
+            Transform(rh_lbl, T("Load = 1.00  (resize!)", size=13, color=ALERT, weight=BOLD).move_to(rh_lbl)),
+            run_time=0.45,
+        )
+        self.play(
+            ReplacementTransform(b4, b8),
+            Transform(rh_lbl, T("Load = 0.50", size=13, color=ACCENT, weight=BOLD).move_to(rh_lbl)),
+            Transform(rh_sub, T("8 buckets (2×)", size=13, color=ACCENT).move_to(rh_sub)),
+            FadeIn(c3_stats, shift=UP * 0.10),
+            run_time=0.55,
+        )
+
+        # ---- Closing Q&A Footer ----
+        rule = Line(LEFT * 3.0, RIGHT * 3.0, color=LINE_COL, stroke_width=1.4).move_to([0, -1.42, 0])
+        qa1 = T("Thank You", size=38, color=FG, weight=BOLD)
         qa2 = T("Any Questions?", size=26, color=ACCENT)
-        qa = VGroup(qa1, qa2).arrange(DOWN, buff=0.14).move_to([0, -2.40, 0])
-        self.play(Create(rule), FadeIn(qa, shift=UP * 0.15), run_time=0.6)
+        qa = VGroup(qa1, qa2).arrange(DOWN, buff=0.14).move_to([0, -2.42, 0])
+        self.play(Create(rule), FadeIn(qa, shift=UP * 0.15), run_time=0.55)
         self.wait(2.0)
