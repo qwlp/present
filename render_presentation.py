@@ -23,7 +23,7 @@ def main():
     if args.command:
         print("python -m manim --media_dir media presentation.py " + " ".join(SCENES))
         return
-    folder = args.media_dir / "videos" / "presentation" / "2160p30"
+    folder = args.media_dir / "videos" / "presentation" / "2160p60"
     missing = [name for name in SCENES if not (folder / f"{name}.mp4").is_file()]
     if missing:
         parser.error("Missing rendered scenes: " + ", ".join(missing))

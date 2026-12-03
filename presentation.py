@@ -18,7 +18,7 @@ FONT = "Latin Modern Roman"
 # Pure black canvas, Computer Modern font, ZERO colored borders
 # -----------------------------------------------------------------------------
 config.background_color = "#000000"
-config.frame_rate = 30
+config.frame_rate = 60
 config.pixel_width = 3840
 config.pixel_height = 2160
 
