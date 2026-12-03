@@ -68,10 +68,23 @@
       border-radius: 3px;
     }
     #paused-badge.visible { display: inline-block; }
-    #hint {
+    #presenter {
       position: fixed;
       left: 22px;
+      bottom: 16px;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: rgba(236, 236, 236, 0.42);
+      pointer-events: none;
+      z-index: 20;
+      padding: 4px 8px;
+    }
+    #hint {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
       bottom: 18px;
+      white-space: nowrap;
       font-size: 12px;
       letter-spacing: 0.02em;
       color: rgba(236, 236, 236, 0.38);
@@ -151,6 +164,12 @@
       font-size: 12px;
     }
     .menu-item.current .menu-num { color: #58C4DD; }
+    .menu-presenter {
+      margin-left: auto;
+      font-size: 12px;
+      color: #8b949e;
+    }
+    .menu-item.current .menu-presenter { color: #58C4DD; }
   </style>
 </head>
 <body>
@@ -158,6 +177,7 @@
     <video id="vA" playsinline muted preload="auto"></video>
     <video id="vB" playsinline muted preload="auto"></video>
   </div>
+  <div id="presenter" aria-live="polite">Sean</div>
   <div id="hint">←/→ navigate, P pause, R replay, G jump, F fullscreen</div>
   <div id="hud" role="button" tabindex="0" aria-label="Open slide navigator" title="Click or press G to jump to a slide">
     <span id="paused-badge">PAUSED</span>
@@ -177,25 +197,26 @@
 
   <script>
     const slides = [
-      { src: "slides/Slide01Cover.mp4", title: "Riverside Library: Cover" },
-      { src: "slides/Slide02Problem.mp4", title: "What We Are Doing" },
-      { src: "slides/Slide03Structures.mp4", title: "Three Structures We Built" },
-      { src: "slides/Slide04LookupRace.mp4", title: "Lookup Race: Find Book #104" },
-      { src: "slides/Slide05Benchmarks.mp4", title: "Measured Speed (100 – 10,000 Books)" },
-      { src: "slides/Slide06BreakTests.mp4", title: "BST Break Test: Sorted Input" },
-      { src: "slides/Slide06bHashCollisions.mp4", title: "Hash Map Break Test: Colliding Keys" },
-      { src: "slides/Slide06cArrayCapacity.mp4", title: "Array Break Test: Capacity & Shifting" },
-      { src: "slides/Slide07SearchRace.mp4", title: "Linear Search vs Binary Search" },
-      { src: "slides/Slide08SortingRace.mp4", title: "Sorting Race: Reverse-Ordered Books" },
-      { src: "slides/Slide08eLiveDemo.mp4", title: "Live Debugger Demo (Demo.java)" },
-      { src: "slides/Slide09Recommendation.mp4", title: "Our Recommendation" },
-      { src: "slides/Slide10LearnedQA.mp4", title: "What We Learned & Q&A" }
+      { src: "slides/Slide01Cover.mp4", title: "Riverside Library: Cover", presenter: "Sean" },
+      { src: "slides/Slide02Problem.mp4", title: "What We Are Doing", presenter: "Sean" },
+      { src: "slides/Slide03Structures.mp4", title: "Three Structures We Built", presenter: "PP" },
+      { src: "slides/Slide04LookupRace.mp4", title: "Lookup Race: Find Book #104", presenter: "PP" },
+      { src: "slides/Slide05Benchmarks.mp4", title: "Measured Speed (100 – 10,000 Books)", presenter: "Sean" },
+      { src: "slides/Slide06BreakTests.mp4", title: "BST Break Test: Sorted Input", presenter: "Seth" },
+      { src: "slides/Slide06bHashCollisions.mp4", title: "Hash Map Break Test: Colliding Keys", presenter: "Seth" },
+      { src: "slides/Slide06cArrayCapacity.mp4", title: "Array Break Test: Capacity & Shifting", presenter: "Seth" },
+      { src: "slides/Slide07SearchRace.mp4", title: "Linear Search vs Binary Search", presenter: "Seth" },
+      { src: "slides/Slide08SortingRace.mp4", title: "Sorting Race: Reverse-Ordered Books", presenter: "Seth" },
+      { src: "slides/Slide08eLiveDemo.mp4", title: "Live Debugger Demo (Demo.java)", presenter: "Seth" },
+      { src: "slides/Slide09Recommendation.mp4", title: "Our Recommendation", presenter: "Seth" },
+      { src: "slides/Slide10LearnedQA.mp4", title: "What We Learned & Q&A", presenter: "Seth" }
     ];
 
     const vA = document.getElementById("vA");
     const vB = document.getElementById("vB");
     const hud = document.getElementById("hud");
     const counter = document.getElementById("counter");
+    const presenterEl = document.getElementById("presenter");
     const pausedBadge = document.getElementById("paused-badge");
     const bar = document.getElementById("bar");
     const hint = document.getElementById("hint");
@@ -237,7 +258,7 @@
     slides.forEach((s, i) => {
       const btn = document.createElement("button");
       btn.className = "menu-item";
-      btn.innerHTML = `<span class="menu-num">${i + 1}</span><span>${s.title}</span>`;
+      btn.innerHTML = `<span class="menu-num">${i + 1}</span><span>${s.title}</span><span class="menu-presenter">${s.presenter}</span>`;
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         toggleMenu(false);
@@ -267,6 +288,7 @@
 
       setPausedUI(false);
       counter.textContent = `${current + 1} / ${slides.length}`;
+      presenterEl.textContent = slides[current].presenter;
       bar.style.width = `${((current + 1) / slides.length) * 100}%`;
       history.replaceState(null, "", `#slide-${current + 1}`);
       updateMenuCurrent();
@@ -317,6 +339,7 @@
     vA.classList.add("active");
     vA.play().catch(() => {});
     counter.textContent = `${current + 1} / ${slides.length}`;
+    presenterEl.textContent = slides[current].presenter;
     bar.style.width = `${((current + 1) / slides.length) * 100}%`;
     updateMenuCurrent();
     preloadNext();
