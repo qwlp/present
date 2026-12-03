@@ -930,7 +930,6 @@ class Slide09Recommendation(Scene):
 
         def make_card_shell(cx, role_str, title_str):
             bg = tile(card_w, card_h, BG_TILE).move_to([cx, card_y, 0])
-            top_bar = tile(card_w, 0.06, ACCENT).move_to(bg.get_top() + DOWN * 0.03)
             role = T(role_str, size=13, color=DIM, weight=BOLD).move_to([cx, card_y + 1.46, 0])
             title = T(title_str, size=29, color=ACCENT, weight=BOLD).move_to([cx, card_y + 1.00, 0])
             sep = Line(
@@ -938,7 +937,7 @@ class Slide09Recommendation(Scene):
                 [cx + 1.68, card_y - 0.90, 0],
                 color=LINE_COL, stroke_width=1.0,
             )
-            return bg, VGroup(bg, top_bar, role, title, sep)
+            return bg, VGroup(bg, role, title, sep)
 
         def make_stat_pair(cx, left_big, left_sub, right_big, right_sub, left_size=24, right_size=24):
             s1 = VGroup(
@@ -1104,7 +1103,6 @@ class Slide09Recommendation(Scene):
         trig_w = 5.50
         trig_cx = -3.62
         trig_bg = tile(trig_w, bot_h, BG_TILE).move_to([trig_cx, bot_y, 0])
-        trig_bar = tile(0.07, bot_h, ALERT).move_to(trig_bg.get_left() + RIGHT * 0.035)
         trig_hdr = T("WHEN TO SWITCH", size=13, color=ALERT, weight=BOLD).move_to(
             [trig_bg.get_left()[0] + 0.30, bot_y + 0.62, 0], aligned_edge=LEFT
         )
@@ -1150,7 +1148,7 @@ class Slide09Recommendation(Scene):
             T("Shared catalogue", size=12, color=DIM),
         ).arrange(DOWN, buff=0.04).move_to([br_cx, bot_y - 0.48, 0])
 
-        trig_card = VGroup(trig_bg, trig_bar, trig_hdr, rg_slots, rg_sub, trig_mid, br_lines, br_nodes, br_sub)
+        trig_card = VGroup(trig_bg, trig_hdr, rg_slots, rg_sub, trig_mid, br_lines, br_nodes, br_sub)
 
         # Center switch arrow
         sw_arrow = Arrow(
@@ -1164,7 +1162,6 @@ class Slide09Recommendation(Scene):
         up_w = 5.90
         up_cx = 3.42
         up_bg = tile(up_w, bot_h, BG_TILE).move_to([up_cx, bot_y, 0])
-        up_bar = tile(0.07, bot_h, ACCENT).move_to(up_bg.get_left() + RIGHT * 0.035)
         up_text = VGroup(
             T("UPGRADE TO", size=13, color=DIM, weight=BOLD),
             T("Balanced Tree", size=22, color=ACCENT, weight=BOLD),
@@ -1196,7 +1193,7 @@ class Slide09Recommendation(Scene):
             ).move_to([lx, bt_leaf_y, 0]).set_z_index(2)
             bt_leaves.add(lf)
 
-        up_card_base = VGroup(up_bg, up_bar, up_text, bt_root)
+        up_card_base = VGroup(up_bg, up_text, bt_root)
 
         self.play(Create(rule), FadeIn(trig_card, shift=UP * 0.14), run_time=0.50)
         self.play(
