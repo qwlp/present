@@ -1,7 +1,3 @@
-// Authors: Sokpiseth Thin
-// Group 1: Riverside Library
-// Data Structure 1: Fixed-capacity Array built from scratch.
-
 /**
  * A fixed-capacity array of books in insertion order. Duplicate numbers are not replaced.
  *

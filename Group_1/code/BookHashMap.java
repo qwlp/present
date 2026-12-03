@@ -1,7 +1,3 @@
-// Authors: Panya Phal
-// Group 1: Riverside Library
-// Data Structure 3: Separate-Chaining Hash Map built from scratch.
-
 /**
  * A fixed-bucket hash map of books using separate chaining.
  * Operations average O(1) with a suitable key distribution and load factor;

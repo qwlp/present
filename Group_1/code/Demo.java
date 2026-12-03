@@ -1,7 +1,3 @@
-// Authors: Sokpiseth Thin, Panya Phal, Phirom Sean
-// Group 1: Riverside Library
-// Short live debugger demonstration for data structures, searching, and sorting.
-
 /**
  * A short live debugger demonstration of the library structures and algorithms.
  *

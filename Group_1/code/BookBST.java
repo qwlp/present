@@ -1,7 +1,3 @@
-// Authors: Panya Phal
-// Group 1: Riverside Library
-// Data Structure 2: Binary Search Tree (BST) built from scratch.
-
 /**
  * An unbalanced binary search tree of books, ordered by book number.
  * Average add, find and remove cost is O(log n) for a suitably shaped tree;

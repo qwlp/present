@@ -1,7 +1,3 @@
-// Authors: Phirom Sean
-// Group 1: Riverside Library
-// Sorting algorithms built from scratch: Insertion Sort (simple) and Merge Sort (faster).
-
 /**
  * Insertion Sort and Merge Sort for book arrays, with key-comparison counters.
  * Both algorithms sort in non-decreasing book-number order.

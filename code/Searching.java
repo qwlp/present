@@ -1,7 +1,3 @@
-// Authors: Phirom Sean
-// Group 1: Riverside Library
-// Searching algorithms built from scratch with comparison counters.
-
 /**
  * Linear and binary searches over book arrays.
  * Search counters count inspected book records, rather than individual Java operators.

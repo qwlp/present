@@ -1,6 +1,3 @@
-// Authors: Sokpiseth Thin, Panya Phal, Phirom Sean
-// Group 1: Riverside Library
-
 /**
  * A Riverside Library book identified by its book number.
  *
