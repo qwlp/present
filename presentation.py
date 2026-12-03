@@ -14,23 +14,28 @@ for _fn in ("lmroman10-regular.otf", "lmroman10-bold.otf", "lmroman10-italic.otf
 FONT = "Latin Modern Roman"
 
 # -----------------------------------------------------------------------------
-# Classic 3Blue1Brown Aesthetic in 4K UHD (3840x2160)
-# Pure black canvas, Computer Modern font, ZERO colored borders
+# Gruvbox Soft Light Aesthetic in 4K UHD (3840x2160)
+# Warm parchment canvas, Computer Modern font, ZERO colored borders
 # -----------------------------------------------------------------------------
-config.background_color = "#000000"
+config.background_color = "#F2E5BC"
 config.frame_rate = 60
 config.pixel_width = 3840
 config.pixel_height = 2160
 
-BG_TILE = "#181C22"
-BG_TILE_HI = "#262C36"
-BG_ALERT = "#3B1615"
-BG_ACCENT = "#142D35"
-FG = "#ECECEC"
-DIM = "#A6B0BC"       # Brighter muted grey for classroom projector legibility
-ACCENT = BLUE_C       # #58C4DD (classic 3b1b blue)
-ALERT = RED_C         # #FC6255 (sparingly for slow / broken cases)
-LINE_COL = "#3A404A"
+BG_TILE = "#EBDBB2"
+BG_TILE_HI = "#D5C4A1"
+BG_ALERT = "#ECD0C0"
+BG_ACCENT = "#D5E2DE"
+FG = "#3C3836"
+DIM = "#665C54"       # Muted warm brown for classroom projector legibility
+ACCENT = "#076678"    # Gruvbox faded blue
+ALERT = "#9D0006"     # Gruvbox faded red (sparingly for slow / broken cases)
+ON_ACCENT = "#FBF1C7" # Warm light text on solid ACCENT / ALERT / FG tiles
+LINE_COL = "#A89984"
+BAR_LOW = "#D5C4A1"
+BAR_MID = "#BDAE93"
+BAR_HIGH = "#A89984"
+BAR_SORT = "#7C6F64"
 
 
 def T(s, size=26, color=FG, weight=NORMAL, slant=NORMAL):
@@ -96,8 +101,8 @@ class Slide02Problem(Scene):
 
         base_y = scale_bg.get_bottom()[1] + 0.42
         bar_specs = [
-            (1.90, 0.22, "#343E4D", "100", DIM, NORMAL),
-            (3.50, 0.48, "#465569", "1,000", DIM, NORMAL),
+            (1.90, 0.22, BAR_LOW, "100", DIM, NORMAL),
+            (3.50, 0.48, BAR_HIGH, "1,000", DIM, NORMAL),
             (5.10, 0.80, ACCENT, "10,000", ACCENT, BOLD),
         ]
         bars = VGroup()
@@ -130,7 +135,7 @@ class Slide02Problem(Scene):
         c1_title = T("3 Structures", size=23, color=ACCENT, weight=BOLD).move_to(c1_bg.get_top() + DOWN * 0.36)
         c1_sub = T("Array, BST, Hash Map", size=16, color=FG).move_to(c1_bg.get_bottom() + UP * 0.34)
 
-        mini_arr = VGroup(*[tile(0.26, 0.26, "#465569") for _ in range(3)]).arrange(RIGHT, buff=0.05)
+        mini_arr = VGroup(*[tile(0.26, 0.26, BAR_HIGH) for _ in range(3)]).arrange(RIGHT, buff=0.05)
         mini_arr.move_to([card_xs[0] - 1.18, card_y, 0])
 
         bst_r = [card_xs[0], card_y + 0.24, 0]
@@ -144,7 +149,7 @@ class Slide02Problem(Scene):
             Dot(bst_rr, radius=0.09, color=DIM),
         )
 
-        mh_k = VGroup(tile(0.32, 0.26, "#343E4D"), T("h", size=14, color=ACCENT, weight=BOLD))
+        mh_k = VGroup(tile(0.32, 0.26, BAR_LOW), T("h", size=14, color=ACCENT, weight=BOLD))
         mh_b = tile(0.30, 0.26, ACCENT)
         mh_a = Arrow(ORIGIN, RIGHT * 0.38, buff=0, color=ACCENT, stroke_width=2.2, max_tip_length_to_length_ratio=0.38)
         mini_map = VGroup(mh_k, mh_a, mh_b).arrange(RIGHT, buff=0.08).move_to([card_xs[0] + 1.15, card_y, 0])
@@ -157,11 +162,11 @@ class Slide02Problem(Scene):
         c2_sub = T("Linear & Binary", size=16, color=FG).move_to(c2_bg.get_bottom() + UP * 0.34)
 
         lin_row = VGroup(*[
-            tile(0.34, 0.24, ALERT if i == 5 else ("#3E4B5E" if i < 5 else "#262C36"), opacity=0.95 if i <= 5 else 0.45)
+            tile(0.34, 0.24, ALERT if i == 5 else (BAR_MID if i < 5 else BG_TILE_HI), opacity=0.95 if i <= 5 else 0.45)
             for i in range(7)
         ]).arrange(RIGHT, buff=0.06)
         bin_row = VGroup(*[
-            tile(0.34, 0.24, ACCENT if i == 5 else "#3E4B5E", opacity=1.0 if i == 5 else (0.20 if i < 4 else 0.72))
+            tile(0.34, 0.24, ACCENT if i == 5 else BAR_MID, opacity=1.0 if i == 5 else (0.25 if i < 4 else 0.72))
             for i in range(7)
         ]).arrange(RIGHT, buff=0.06)
         search_gfx = VGroup(lin_row, bin_row).arrange(DOWN, buff=0.22).move_to([card_xs[1], card_y, 0])
@@ -362,7 +367,7 @@ class Slide04LookupRace(Scene):
         self.play(
             Create(jump_arrow),
             buckets[4][0].animate.set_fill(ACCENT, opacity=1.0),
-            buckets[4][1].animate.set_color(BLACK),
+            buckets[4][1].animate.set_color(ON_ACCENT),
             bst_nodes[105][0].animate.set_fill(BG_TILE_HI),
             arr_cells[0][0].animate.set_fill(BG_TILE_HI),
             run_time=0.5,
@@ -379,7 +384,7 @@ class Slide04LookupRace(Scene):
         self.play(
             bst_edges[(102, 104)].animate.set_color(FG).set_stroke(width=3.0),
             bst_nodes[104][0].animate.set_fill(FG, opacity=1.0),
-            bst_nodes[104][1].animate.set_color(BLACK),
+            bst_nodes[104][1].animate.set_color(ON_ACCENT),
             arr_cells[2][0].animate.set_fill(BG_TILE_HI),
             run_time=0.4,
         )
@@ -389,7 +394,7 @@ class Slide04LookupRace(Scene):
             if i == 7:
                 self.play(
                     arr_cells[i][0].animate.set_fill(ALERT, opacity=1.0),
-                    arr_cells[i][1].animate.set_color(BLACK),
+                    arr_cells[i][1].animate.set_color(ON_ACCENT),
                     run_time=0.28,
                 )
             else:
@@ -540,9 +545,9 @@ class Slide06BreakTests(Scene):
             left_height = 1 if i == 0 else 2 if i < 3 else 3
             animations.extend([
                 input_rows[0][i][0].animate.set_fill(ACCENT),
-                input_rows[0][i][1].animate.set_color(BLACK),
+                input_rows[0][i][1].animate.set_color(ON_ACCENT),
                 input_rows[1][i][0].animate.set_fill(ALERT),
-                input_rows[1][i][1].animate.set_color(BLACK),
+                input_rows[1][i][1].animate.set_color(ON_ACCENT),
                 Transform(heights[0], T(f"Height: {left_height}", size=20, color=ACCENT).move_to(heights[0])),
                 Transform(heights[1], T(f"Height: {i + 1}", size=20, color=ALERT).move_to(heights[1])),
             ])
@@ -560,7 +565,7 @@ class Slide06BreakTests(Scene):
             value = ordered[i]
             animations = [
                 right_nodes[value][0].animate.set_fill(ALERT),
-                right_nodes[value][1].animate.set_color(BLACK),
+                right_nodes[value][1].animate.set_color(ON_ACCENT),
                 Transform(checks[1], T(f"Checks: {i + 1}", size=22, color=ALERT).move_to(checks[1])),
             ]
             if i:
@@ -569,7 +574,7 @@ class Slide06BreakTests(Scene):
                 left_value = left_path[i]
                 animations.extend([
                     left_nodes[left_value][0].animate.set_fill(ACCENT),
-                    left_nodes[left_value][1].animate.set_color(BLACK),
+                    left_nodes[left_value][1].animate.set_color(ON_ACCENT),
                     Transform(checks[0], T(f"Checks: {i + 1}", size=22, color=ACCENT).move_to(checks[0])),
                 ])
                 if i:
@@ -638,7 +643,7 @@ class Slide06bHashCollisions(Scene):
         for i, node in enumerate(nodes):
             self.play(
                 node[0].animate.set_fill(ACCENT if i == len(nodes) - 1 else ALERT),
-                node[1].animate.set_color(BLACK),
+                node[1].animate.set_color(ON_ACCENT),
                 Transform(checks, T(f"Checks: {i + 1}", size=23, color=ALERT).move_to(checks)),
                 run_time=0.42,
             )
@@ -668,7 +673,7 @@ class Slide06cArrayCapacity(Scene):
 
         books = {}
         for i, value in enumerate(range(101, 106)):
-            book = VGroup(tile(1.65, 0.96, ACCENT), T(str(value), size=27, color=BLACK)).move_to([0, 1.40, 0])
+            book = VGroup(tile(1.65, 0.96, ACCENT), T(str(value), size=27, color=ON_ACCENT)).move_to([0, 1.40, 0])
             books[value] = book
             self.play(FadeIn(book), run_time=0.18)
             self.play(
@@ -702,7 +707,7 @@ class Slide06cArrayCapacity(Scene):
         self.play(pending.animate.move_to([xs[-1], 0.25, 0]), run_time=0.55)
         self.play(
             pending[0].animate.set_fill(ACCENT).stretch_to_fit_width(1.65).stretch_to_fit_height(0.96),
-            pending[1].animate.set_color(BLACK),
+            pending[1].animate.set_color(ON_ACCENT),
             Transform(count, T("Stored: 5 / 5", size=25, color=FG).move_to(count)),
             Transform(result, T("add(106) → true (after O(n) shift)", size=24, color=ACCENT).move_to(result)),
             run_time=0.45,
@@ -759,7 +764,7 @@ class Slide07SearchRace(Scene):
         for step in range(15):
             anims = []
             if step == 14:
-                anims += [r_lin[step][0].animate.set_fill(ALERT, opacity=1.0), r_lin[step][1].animate.set_color(BLACK)]
+                anims += [r_lin[step][0].animate.set_fill(ALERT, opacity=1.0), r_lin[step][1].animate.set_color(ON_ACCENT)]
             else:
                 anims.append(r_lin[step][0].animate.set_fill(BG_TILE_HI))
             anims.append(Transform(c_lin, T(f"Checks: {step + 1}", size=21, color=ALERT, weight=BOLD).move_to(c_lin, aligned_edge=RIGHT)))
@@ -767,7 +772,7 @@ class Slide07SearchRace(Scene):
             if step < len(bin_steps):
                 mid, disc = bin_steps[step]
                 if mid == 14:
-                    anims += [r_bin[mid][0].animate.set_fill(ACCENT, opacity=1.0), r_bin[mid][1].animate.set_color(BLACK)]
+                    anims += [r_bin[mid][0].animate.set_fill(ACCENT, opacity=1.0), r_bin[mid][1].animate.set_color(ON_ACCENT)]
                 else:
                     anims.append(r_bin[mid][0].animate.set_fill(ACCENT, opacity=0.35))
                     for d in disc:
@@ -886,7 +891,7 @@ class Slide08eLiveDemo(Scene):
         }
         self.play(LaggedStart(*[FadeIn(book, shift=UP * 0.15) for book in books.values()], lag_ratio=0.08), run_time=0.75)
         self.play(*[books[value].animate.set_x(xs[i]) for i, value in enumerate(sorted(values))], run_time=0.85)
-        self.play(books[104][0].animate.set_fill(ACCENT), books[104][1].animate.set_color(BLACK), run_time=0.35)
+        self.play(books[104][0].animate.set_fill(ACCENT), books[104][1].animate.set_color(ON_ACCENT), run_time=0.35)
 
         steps = [
             ("1. Inspect Structures", "Expand array, tree, and 3-bucket map (with collisions)"),
@@ -972,7 +977,7 @@ class Slide09Recommendation(Scene):
             bx = b_start_x + i * 0.56
             box = tile(0.48, 0.44, BG_TILE_HI)
             idx_t = T(bl, size=11, color=DIM).next_to(box, DOWN, buff=0.06)
-            val_t = T("104" if i == 4 else "", size=13, color=BLACK, weight=BOLD).move_to(box)
+            val_t = T("104" if i == 4 else "", size=13, color=ON_ACCENT, weight=BOLD).move_to(box)
             if i == 4:
                 val_t.set_opacity(0)
             h_buckets.add(VGroup(box, idx_t, val_t).move_to([bx, gfx_y - 0.36, 0]))
@@ -991,7 +996,7 @@ class Slide09Recommendation(Scene):
         bs_cells = VGroup()
         bs_vals = ["1", "2", "3", "4", "5", "6", "7", "8"]
         for i, bv in enumerate(bs_vals):
-            cell_bg = tile(0.38, 0.46, "#343E4D")
+            cell_bg = tile(0.38, 0.46, BAR_LOW)
             cell_t = T(bv, size=14, color=FG)
             bs_cells.add(VGroup(cell_bg, cell_t))
         bs_cells.arrange(RIGHT, buff=0.06).move_to([card_xs[1], gfx_y + 0.14, 0])
@@ -1074,7 +1079,7 @@ class Slide09Recommendation(Scene):
         self.play(
             bs_cells[4].animate.set_opacity(0.20),
             bs_cells[5][0].animate.set_fill(ACCENT, opacity=1.0),
-            bs_cells[5][1].animate.set_color(BLACK),
+            bs_cells[5][1].animate.set_color(ON_ACCENT),
             Transform(bs_bracket_1, bs_bracket_4),
             FadeIn(c2_stats, shift=UP * 0.10),
             run_time=0.38,
@@ -1083,7 +1088,7 @@ class Slide09Recommendation(Scene):
         # Animate Card 3: Merge Sort 2-pass visual sort from reverse order
         pass1 = [5, 6, 3, 4, 1, 2]
         self.play(
-            *[ms_bars[v].animate.set_x(ms_xs[i]).set_fill("#56667A", opacity=0.95) for i, v in enumerate(pass1)],
+            *[ms_bars[v].animate.set_x(ms_xs[i]).set_fill(BAR_SORT, opacity=0.95) for i, v in enumerate(pass1)],
             run_time=0.42,
         )
         pass2 = [1, 2, 3, 4, 5, 6]
@@ -1109,7 +1114,7 @@ class Slide09Recommendation(Scene):
 
         # Trigger 1 graphic: Range query [#2000..#3000]
         rg_cx = trig_cx - 1.25
-        rg_slots = VGroup(*[tile(0.28, 0.30, "#2C333F") for _ in range(6)]).arrange(RIGHT, buff=0.05)
+        rg_slots = VGroup(*[tile(0.28, 0.30, BAR_LOW) for _ in range(6)]).arrange(RIGHT, buff=0.05)
         rg_slots.move_to([rg_cx, bot_y + 0.08, 0])
         rg_span = Line(
             rg_slots[2].get_bottom() + DOWN * 0.09,
@@ -1216,7 +1221,7 @@ class Slide09Recommendation(Scene):
         self.play(
             bt_edges[1].animate.set_color(ACCENT).set_stroke(width=2.8),
             bt_leaves[1][0].animate.set_fill(ACCENT, opacity=1.0),
-            bt_leaves[1][1].animate.set_color(BLACK),
+            bt_leaves[1][1].animate.set_color(ON_ACCENT),
             run_time=0.38,
         )
         self.wait(1.8)
@@ -1289,7 +1294,7 @@ class Slide10LearnedQA(Scene):
         st_base_y = gfx_y - 0.58
         st_frames = VGroup()
         for i in range(5):
-            f_bg = tile(1.06, 0.15, "#3E4B5E")
+            f_bg = tile(1.06, 0.15, BAR_MID)
             f_bg.move_to([st_cx, st_base_y + i * 0.19, 0])
             st_frames.add(f_bg)
 
@@ -1330,7 +1335,7 @@ class Slide10LearnedQA(Scene):
         # Initial 4 buckets (packed)
         b4 = VGroup()
         for i in range(4):
-            box = tile(0.56, 0.42, "#2C333F")
+            box = tile(0.56, 0.42, BAR_LOW)
             dot = Dot(ORIGIN, radius=0.075, color=FG)
             if i == 3:
                 dot.set_opacity(0)
@@ -1342,7 +1347,7 @@ class Slide10LearnedQA(Scene):
         filled_8 = {0, 2, 5, 7}
         for i in range(8):
             is_filled = i in filled_8
-            box = tile(0.34, 0.42, BG_ACCENT if is_filled else "#262C36")
+            box = tile(0.34, 0.42, BG_ACCENT if is_filled else BG_TILE_HI)
             dot = Dot(ORIGIN, radius=0.065, color=ACCENT if is_filled else BG_TILE)
             if not is_filled:
                 dot.set_opacity(0)
