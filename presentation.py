@@ -1,4 +1,3 @@
-import math
 import os
 import manimpango
 from manim import *
@@ -355,58 +354,13 @@ class Slide05Benchmarks(Scene):
 
             return ax, ctitle, xlabels, ylabels, (p_a, d_a, l_a), (p_b, d_b, l_b), (p_m, d_m, l_m)
 
-        def build_log_chart(cx, title_str, data_arr, data_bst, data_map, labels_end):
-            y_shift = 2.8
-            ax = Axes(
-                x_range=[0.8, 3.2, 1],
-                y_range=[0.0, 3.4, 1],
-                x_length=4.75,
-                y_length=3.20,
-                axis_config={"color": LINE_COL, "stroke_width": 1.8, "include_tip": False, "tick_size": 0.06},
-                x_axis_config={"include_ticks": False},
-                y_axis_config={"include_ticks": False},
-            ).move_to([cx, -0.22, 0])
-
-            ctitle = T(title_str, size=21, color=FG, weight=BOLD).next_to(ax, UP, buff=0.24)
-            xlabels = VGroup(
-                T("Catalogue Size (log scale)", size=14, color=DIM).next_to(ax.c2p(2, 0), DOWN, buff=0.46),
-            )
-            for xi, lbl_s in [(1, "100"), (2, "1,000"), (3, "10,000")]:
-                pt = ax.c2p(xi, 0)
-                xlabels.add(
-                    Line(pt + DOWN * 0.06, pt + UP * 0.06, color=LINE_COL, stroke_width=1.8),
-                    T(lbl_s, size=15, color=DIM).next_to(pt, DOWN, buff=0.16),
-                )
-            ylabels = VGroup()
-            for val_str, log_v in [("0.01", -2.0), ("0.1", -1.0), ("1.0", 0.0)]:
-                pt = ax.c2p(0.8, log_v + y_shift)
-                tick = Line(pt + LEFT * 0.06, pt + RIGHT * 0.06, color=LINE_COL, stroke_width=1.8)
-                lbl = T(val_str, size=14, color=DIM).next_to(pt, LEFT, buff=0.14)
-                ylabels.add(tick, lbl)
-
-            def mk_series(vals, col):
-                pts = [ax.c2p(i + 1, math.log10(v) + y_shift) for i, v in enumerate(vals)]
-                path = VMobject(color=col, stroke_width=3.2).set_points_as_corners(pts)
-                dots = VGroup(*[Dot(p, radius=0.062, color=col) for p in pts])
-                return path, dots, pts[-1]
-
-            p_a, d_a, e_a = mk_series(data_arr, ALERT)
-            p_b, d_b, e_b = mk_series(data_bst, DIM)
-            p_m, d_m, e_m = mk_series(data_map, ACCENT)
-
-            l_a = T(labels_end[0], size=17, color=ALERT, weight=BOLD).next_to(e_a, RIGHT, buff=0.12)
-            l_b = T(labels_end[1], size=17, color=DIM).next_to(e_b, RIGHT, buff=0.12)
-            l_m = T(labels_end[2], size=17, color=ACCENT, weight=BOLD).next_to(e_m, RIGHT, buff=0.12)
-
-            return ax, ctitle, xlabels, ylabels, (p_a, d_a, l_a), (p_b, d_b, l_b), (p_m, d_m, l_m)
-
         c1 = build_linear_chart(
-            -3.35, "1,000 Lookups (ms, linear)", 1.4, 0.4,
+            -3.35, "1,000 Lookups (ms)", 1.4, 0.4,
             [0.1912, 0.6446, 1.2026], [0.0541, 0.0826, 0.1152], [0.0376, 0.0415, 0.0278],
             ("1.20", "0.12", "0.03"),
         )
-        c2 = build_log_chart(
-            3.25, "100 Removals (ms, log scale)",
+        c2 = build_linear_chart(
+            3.25, "100 Removals (ms)", 1.8, 0.4,
             [0.0567, 0.2514, 1.6175], [0.0216, 0.0111, 0.0156], [0.0061, 0.0024, 0.0069],
             ("1.62", "0.016", "0.007"),
         )
