@@ -2,9 +2,25 @@
 // Group 1: Riverside Library
 // Sorting algorithms built from scratch: Insertion Sort (simple) and Merge Sort (faster).
 
+/**
+ * Insertion Sort and Merge Sort for book arrays, with key-comparison counters.
+ * Both algorithms sort in non-decreasing book-number order.
+ *
+ * @author Phirom Sean
+ */
 public class Sorting {
+    /**
+     * Creates an instance; the experiment operations are available as static methods.
+     */
+    public Sorting() {
+    }
 
-    // Verifies that an array of books is sorted in non-decreasing order by book number.
+    /**
+     * Checks non-decreasing book-number order in O(n) time.
+     *
+     * @param arr the non-null array of non-null books to check
+     * @return {@code true} if sorted, including an empty array
+     */
     public static boolean isSorted(Book[] arr) {
         for (int i = 1; i < arr.length; i++) {
             if (arr[i - 1].getBookNumber() > arr[i].getBookNumber()) {
@@ -14,7 +30,13 @@ public class Sorting {
         return true;
     }
 
-    // Sorts an array of books by book number using Insertion Sort and returns comparison count.
+    /**
+     * Sorts books in place with stable Insertion Sort.
+     * Best-case time is O(n), worst-case time is O(n squared), and auxiliary space is O(1).
+     *
+     * @param arr the non-null array of non-null books to sort
+     * @return the number of book-number comparisons made
+     */
     public static long insertionSort(Book[] arr) {
         long comparisons = 0;
         for (int i = 1; i < arr.length; i++) {
@@ -34,7 +56,13 @@ public class Sorting {
         return comparisons;
     }
 
-    // Sorts an array of books by book number using Merge Sort and returns comparison count.
+    /**
+     * Sorts books with stable Merge Sort in O(n log n) time.
+     * Uses an O(n) temporary array; the supplied array receives the sorted order.
+     *
+     * @param arr the non-null array of non-null books to sort
+     * @return the number of book-number comparisons made
+     */
     public static long mergeSort(Book[] arr) {
         if (arr.length <= 1) {
             return 0;
@@ -43,6 +71,15 @@ public class Sorting {
         return mergeSortHelper(arr, temp, 0, arr.length - 1);
     }
 
+    /**
+     * Recursively sorts an inclusive range and counts its key comparisons.
+     *
+     * @param arr the array being sorted
+     * @param temp the shared temporary array, with the same length as arr
+     * @param left the first index in the range
+     * @param right the last index in the range
+     * @return the comparisons made while sorting this range
+     */
     private static long mergeSortHelper(Book[] arr, Book[] temp, int left, int right) {
         if (left >= right) {
             return 0;
@@ -55,6 +92,16 @@ public class Sorting {
         return comparisons;
     }
 
+    /**
+     * Merges two adjacent sorted ranges and copies the result into the source array.
+     *
+     * @param arr the source array receiving the merged order
+     * @param temp the shared temporary array
+     * @param left the first index of the left range
+     * @param mid the last index of the left range
+     * @param right the last index of the right range
+     * @return the key comparisons made while merging
+     */
     private static long merge(Book[] arr, Book[] temp, int left, int mid, int right) {
         long comparisons = 0;
         int i = left;

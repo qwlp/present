@@ -2,8 +2,26 @@
 // Group 1: Riverside Library
 // Short live debugger demonstration for data structures, searching, and sorting.
 
+/**
+ * A short live debugger demonstration of the library structures and algorithms.
+ *
+ * @author Sokpiseth Thin
+ * @author Panya Phal
+ * @author Phirom Sean
+ */
 public class Demo {
+    /**
+     * Creates an instance; the experiment operations are available as static methods.
+     */
+    public Demo() {
+    }
 
+    /**
+     * Demonstrates insertion, lookup, removal, sorting and searching on five books.
+     *
+     * @param args command-line arguments; ignored
+     * @throws IllegalStateException if sort verification fails before searching
+     */
     public static void main(String[] args) {
 
         Book[] books = {
@@ -46,10 +64,21 @@ public class Demo {
 
         // 4. Search the sorted books and compare the counts.
 
+        if (!Searching.isSorted(mergeBooks)) {
+            throw new IllegalStateException("Sort verification failed before searching.");
+        }
         Searching.SearchResult linear = Searching.linearSearch(mergeBooks, 108);
         Searching.SearchResult binary = Searching.binarySearch(mergeBooks, 108);
 
         System.out.println("Found: " + arrayResult);
+        System.out.println("All structures found #104: "
+            + (arrayResult == treeResult && treeResult == mapResult));
+        System.out.println("Removed #105 from all structures: "
+            + (arrayRemoved && treeRemoved && mapRemoved));
+        System.out.println("Remaining records in each structure:");
+        array.display();
+        tree.display();
+        map.display();
         System.out.println("Sort comparisons: " + insertionCount + " / " + mergeCount);
         System.out.println("Search comparisons: " + linear.comparisons + " / " + binary.comparisons);
     }

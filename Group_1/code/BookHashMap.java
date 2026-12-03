@@ -2,33 +2,74 @@
 // Group 1: Riverside Library
 // Data Structure 3: Separate-Chaining Hash Map built from scratch.
 
+/**
+ * A fixed-bucket hash map of books using separate chaining.
+ * Operations average O(1) with a suitable key distribution and load factor;
+ * a chain of colliding keys can make an operation O(n).
+ *
+ * @author Panya Phal
+ */
 public class BookHashMap {
+    /**
+     * An entry in a singly linked collision chain.
+     */
     private static class Entry {
+        /** The identifying book number. */
         int key;
+
+        /** The book associated with this key. */
         Book value;
+
+        /** The next entry in the collision chain, or {@code null}. */
         Entry next;
 
+        /**
+         * Creates an entry containing a key and its book.
+         *
+         * @param key the identifying book number
+         * @param value the book stored for this key
+         */
         Entry(int key, Book value) {
             this.key = key;
             this.value = value;
         }
     }
 
+    /** The bucket array; each slot references the head of a chain. */
     private Entry[] buckets;
+
+    /** The number of stored entries. */
     private int size;
 
-    // Initializes the hash map with a fixed number of bucket slots.
+    /**
+     * Creates an empty hash map with a fixed number of buckets.
+     *
+     * @param bucketCount a positive number of buckets; zero makes key operations unusable
+     * @throws NegativeArraySizeException if the bucket count is negative
+     */
     public BookHashMap(int bucketCount) {
         this.buckets = new Entry[bucketCount];
         this.size = 0;
     }
 
+    /**
+     * Maps a signed book number to a non-negative bucket index.
+     *
+     * @param key the book number to hash
+     * @return an index within the bucket array
+     * @throws ArithmeticException if the map has zero buckets
+     */
     private int hash(int key) {
         int h = key % buckets.length;
         return (h < 0) ? h + buckets.length : h;
     }
 
-    // Inserts or updates a book record in the bucket computed from its book number.
+    /**
+     * Inserts a book or replaces the record with the same book number.
+     *
+     * @param book the non-null book to store
+     * @return {@code true} after insertion or replacement
+     */
     public boolean add(Book book) {
         int key = book.getBookNumber();
         int idx = hash(key);
@@ -47,7 +88,12 @@ public class BookHashMap {
         return true;
     }
 
-    // Removes the book matching the given book number from its hash bucket chain.
+    /**
+     * Unlinks the entry matching the given book number.
+     *
+     * @param bookNumber the book number to remove
+     * @return {@code true} if removed, or {@code false} if absent
+     */
     public boolean remove(int bookNumber) {
         int idx = hash(bookNumber);
         Entry current = buckets[idx];
@@ -68,7 +114,12 @@ public class BookHashMap {
         return false;
     }
 
-    // Finds a book by hashing its book number and scanning only that bucket chain.
+    /**
+     * Hashes a book number and scans its bucket chain for a match.
+     *
+     * @param bookNumber the book number to locate
+     * @return the matching book, or {@code null} if absent
+     */
     public Book find(int bookNumber) {
         int idx = hash(bookNumber);
         Entry current = buckets[idx];
@@ -81,7 +132,10 @@ public class BookHashMap {
         return null;
     }
 
-    // Displays all book records stored across every non-empty bucket in the hash map.
+    /**
+     * Prints books by bucket and chain order, or an empty-map message.
+     * The output is not guaranteed to be sorted by book number.
+     */
     public void display() {
         if (size == 0) {
             System.out.println("  [HashMap is empty]");
@@ -96,7 +150,11 @@ public class BookHashMap {
         }
     }
 
-    // Returns the longest chain length across all buckets to inspect collision clustering.
+    /**
+     * Scans all buckets to find the longest collision chain.
+     *
+     * @return the longest chain length, or zero if empty
+     */
     public int getMaxChainLength() {
         int maxLen = 0;
         for (int i = 0; i < buckets.length; i++) {
@@ -113,12 +171,20 @@ public class BookHashMap {
         return maxLen;
     }
 
-    // Returns the number of bucket slots allocated in the internal table.
+    /**
+     * Returns the fixed number of allocated buckets.
+     *
+     * @return the bucket count
+     */
     public int getBucketCount() {
         return buckets.length;
     }
 
-    // Returns the current number of stored book records.
+    /**
+     * Returns the number of distinct book numbers stored.
+     *
+     * @return the current entry count
+     */
     public int getSize() {
         return size;
     }
