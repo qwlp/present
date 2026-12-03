@@ -65,12 +65,12 @@ public class Main {
     private static void runStep4Tests() {
         System.out.println("=== STEP 4: TEN-RECORD FUNCTIONAL TESTS (RIVERSIDE LIBRARY) ===");
         Book[] sample = new Book[] {
-            new Book(105, "Mekong Folklore Tales", 2018),
-            new Book(102, "Introduction to Algorithms", 2020),
-            new Book(108, "Cambodian Architecture", 2015),
-            new Book(101, "Fundamentals of Java", 2022),
-            new Book(110, "Phnom Penh Urban History", 2019),
-            new Book(104, "Modern Database Design", 2021),
+            new Book(105, "The Quantum Shield", 2026),
+            new Book(102, "Outprepared", 2025),
+            new Book(108, "Outprepared II", 2026),
+            new Book(101, "AI & Cybersecurity: Game Changer", 2025),
+            new Book(110, "The Women In The White Sheets", 2025),
+            new Book(104, "Red Team Ready", 2026),
             new Book(107, "Tropical Botany Handbook", 2017),
             new Book(103, "Clean Code Practices", 2023),
             new Book(109, "Southeast Asian Economics", 2016),

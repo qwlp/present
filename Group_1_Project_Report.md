@@ -46,7 +46,7 @@ All Java files are located in `code/` with authors named at the top of each file
 |---|---|---|---|
 | Add 10 books (#101 to #110) | Size becomes 10 across Array, BST, and Hash Map | Size = 10 in all three structures | PASS |
 | Display all 10 books | All 10 fictional books printed (BST prints sorted #101-#110) | All 10 books displayed accurately | PASS |
-| Find existing book (#104) | Returns Book #104 | Modern Database Design (2021) | Book #104 | Modern Database Design (2021) | PASS |
+| Find existing book (#104) | Returns Book #104 | Red Team Ready (2026) | Book #104 | Red Team Ready (2026) | PASS |
 | Find missing book (#999) | Returns null (not found) | null | PASS |
 | Remove book (#104) & display | Returns true, size drops to 9, #104 no longer listed | true, size = 9, #104 removed | PASS |
 

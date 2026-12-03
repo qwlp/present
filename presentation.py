@@ -71,41 +71,143 @@ class Slide02Problem(Scene):
         h = header("What We Are Doing")
         self.play(FadeIn(h), run_time=0.4)
 
-        desc1 = T(
-            "Riverside Library stores each book with a unique book number, title, and year.",
-            size=24, color=FG,
-        )
-        desc2 = T(
-            "We implemented all structures and algorithms from scratch in Java (no java.util),",
-            size=21, color=DIM,
-        )
-        desc3 = T(
-            "benchmarked 100, 1,000, and 10,000 books (3 runs averaged), and stress-tested worst cases.",
-            size=21, color=DIM,
-        )
-        intro = VGroup(desc1, desc2, desc3).arrange(DOWN, buff=0.14).move_to([0, 1.65, 0])
-        self.play(FadeIn(intro, shift=UP * 0.12), run_time=0.65)
+        # Top row: Visual Book record -> Catalogue scale bars (in custom Java)
+        top_y = 1.50
 
-        pillars = [
-            ("3 Data Structures", "Array, BST, and Hash Map", "Store, look up, and remove records"),
-            ("2 Search Algorithms", "Linear and Binary Search", "Count checks on sorted book lists"),
-            ("2 Sort Algorithms", "Insertion and Merge Sort", "Test random, sorted, and reverse order"),
+        rec_bg = tile(5.75, 1.38, fill=BG_TILE).move_to([-3.50, top_y, 0])
+        rec_lbl = T("Book Record", size=15, color=DIM).next_to(rec_bg, UP, buff=0.14, aligned_edge=LEFT)
+        f_id = VGroup(
+            VGroup(tile(1.06, 0.56, BG_ACCENT), T("#104", size=19, color=ACCENT, weight=BOLD)),
+            T("number", size=13, color=DIM),
+        ).arrange(DOWN, buff=0.09)
+        f_title = VGroup(
+            VGroup(tile(2.68, 0.56, BG_TILE_HI), T('"Red Team Ready"', size=18, color=FG)),
+            T("title", size=13, color=DIM),
+        ).arrange(DOWN, buff=0.09)
+        f_year = VGroup(
+            VGroup(tile(1.00, 0.56, BG_TILE_HI), T("2026", size=19, color=FG)),
+            T("year", size=13, color=DIM),
+        ).arrange(DOWN, buff=0.09)
+        rec_fields = VGroup(f_id, f_title, f_year).arrange(RIGHT, buff=0.22).move_to(rec_bg.get_center() + DOWN * 0.04)
+        rec_card = VGroup(rec_bg, rec_lbl, rec_fields)
+
+        scale_bg = tile(5.75, 1.38, fill=BG_TILE).move_to([3.50, top_y, 0])
+        scale_lbl = T("Tested in Custom Java", size=15, color=DIM).next_to(scale_bg, UP, buff=0.14, aligned_edge=LEFT)
+
+        base_y = scale_bg.get_bottom()[1] + 0.42
+        bar_specs = [
+            (1.90, 0.22, "#343E4D", "100", DIM, NORMAL),
+            (3.50, 0.48, "#465569", "1,000", DIM, NORMAL),
+            (5.10, 0.80, ACCENT, "10,000", ACCENT, BOLD),
         ]
-        cols = VGroup()
-        for title_s, sub_s, note_s in pillars:
-            bg = tile(4.05, 1.85, fill=BG_TILE)
-            t1 = T(title_s, size=24, color=ACCENT, weight=BOLD).move_to(bg.get_center() + UP * 0.45)
-            t2 = T(sub_s, size=18, color=FG).move_to(bg.get_center() + DOWN * 0.02)
-            t3 = T(note_s, size=15, color=DIM).move_to(bg.get_center() + DOWN * 0.48)
-            cols.add(VGroup(bg, t1, t2, t3))
+        bars = VGroup()
+        bar_lbls = VGroup()
+        for bx, bh, col, txt, tcol, w in bar_specs:
+            b = tile(0.94, bh, col).move_to([bx, base_y + bh / 2, 0])
+            l = T(txt, size=14, color=tcol, weight=w).move_to([bx, base_y - 0.20, 0])
+            bars.add(b)
+            bar_lbls.add(l)
+        scale_card = VGroup(scale_bg, scale_lbl, bar_lbls)
 
-        cols.arrange(RIGHT, buff=0.30).move_to([0, -0.50, 0])
-        self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.18) for c in cols], lag_ratio=0.14), run_time=0.85)
+        flow_arrow = Arrow(
+            rec_bg.get_right() + RIGHT * 0.20,
+            scale_bg.get_left() + LEFT * 0.20,
+            buff=0, color=DIM, stroke_width=2.4, max_tip_length_to_length_ratio=0.26,
+        )
 
+        self.play(FadeIn(rec_card, scale_card, shift=UP * 0.12), Create(flow_arrow), run_time=0.65)
+        self.play(
+            LaggedStart(*[GrowFromEdge(b, DOWN) for b in bars], lag_ratio=0.16),
+            run_time=0.65,
+        )
+
+        # Middle row: 3 graphic pillar cards
+        card_y = -0.85
+        card_xs = [-4.35, 0.0, 4.35]
+
+        # Card 1: 3 Data Structures (mini Array + BST + Hash Map)
+        c1_bg = tile(4.05, 2.28, fill=BG_TILE).move_to([card_xs[0], card_y, 0])
+        c1_title = T("3 Structures", size=23, color=ACCENT, weight=BOLD).move_to(c1_bg.get_top() + DOWN * 0.36)
+        c1_sub = T("Array, BST, Hash Map", size=16, color=FG).move_to(c1_bg.get_bottom() + UP * 0.34)
+
+        mini_arr = VGroup(*[tile(0.26, 0.26, "#465569") for _ in range(3)]).arrange(RIGHT, buff=0.05)
+        mini_arr.move_to([card_xs[0] - 1.18, card_y, 0])
+
+        bst_r = [card_xs[0], card_y + 0.24, 0]
+        bst_l = [card_xs[0] - 0.34, card_y - 0.20, 0]
+        bst_rr = [card_xs[0] + 0.34, card_y - 0.20, 0]
+        mini_bst = VGroup(
+            Line(bst_r, bst_l, color=LINE_COL, stroke_width=2.0),
+            Line(bst_r, bst_rr, color=LINE_COL, stroke_width=2.0),
+            Dot(bst_r, radius=0.09, color=FG),
+            Dot(bst_l, radius=0.09, color=DIM),
+            Dot(bst_rr, radius=0.09, color=DIM),
+        )
+
+        mh_k = VGroup(tile(0.32, 0.26, "#343E4D"), T("h", size=14, color=ACCENT, weight=BOLD))
+        mh_b = tile(0.30, 0.26, ACCENT)
+        mh_a = Arrow(ORIGIN, RIGHT * 0.38, buff=0, color=ACCENT, stroke_width=2.2, max_tip_length_to_length_ratio=0.38)
+        mini_map = VGroup(mh_k, mh_a, mh_b).arrange(RIGHT, buff=0.08).move_to([card_xs[0] + 1.15, card_y, 0])
+
+        card1 = VGroup(c1_bg, c1_title, mini_arr, mini_bst, mini_map, c1_sub)
+
+        # Card 2: 2 Searches (Linear scan vs Binary halving)
+        c2_bg = tile(4.05, 2.28, fill=BG_TILE).move_to([card_xs[1], card_y, 0])
+        c2_title = T("2 Searches", size=23, color=ACCENT, weight=BOLD).move_to(c2_bg.get_top() + DOWN * 0.36)
+        c2_sub = T("Linear & Binary", size=16, color=FG).move_to(c2_bg.get_bottom() + UP * 0.34)
+
+        lin_row = VGroup(*[
+            tile(0.34, 0.24, ALERT if i == 5 else ("#3E4B5E" if i < 5 else "#262C36"), opacity=0.95 if i <= 5 else 0.45)
+            for i in range(7)
+        ]).arrange(RIGHT, buff=0.06)
+        bin_row = VGroup(*[
+            tile(0.34, 0.24, ACCENT if i == 5 else "#3E4B5E", opacity=1.0 if i == 5 else (0.20 if i < 4 else 0.72))
+            for i in range(7)
+        ]).arrange(RIGHT, buff=0.06)
+        search_gfx = VGroup(lin_row, bin_row).arrange(DOWN, buff=0.22).move_to([card_xs[1], card_y, 0])
+
+        card2 = VGroup(c2_bg, c2_title, search_gfx, c2_sub)
+
+        # Card 3: 2 Sorts (Unsorted bars -> Sorted bars)
+        c3_bg = tile(4.05, 2.28, fill=BG_TILE).move_to([card_xs[2], card_y, 0])
+        c3_title = T("2 Sorts", size=23, color=ACCENT, weight=BOLD).move_to(c3_bg.get_top() + DOWN * 0.36)
+        c3_sub = T("Insertion & Merge", size=16, color=FG).move_to(c3_bg.get_bottom() + UP * 0.34)
+
+        def mini_bars(heights, col, op=1.0):
+            grp = VGroup()
+            for idx, hv in enumerate(heights):
+                bh = 0.14 * hv
+                grp.add(tile(0.16, bh, col, opacity=op).move_to([idx * 0.22, bh / 2, 0]))
+            return grp
+
+        b_unsorted = mini_bars([4, 2, 5, 1, 3], ALERT, op=0.88)
+        b_arrow = Arrow(ORIGIN, RIGHT * 0.45, buff=0, color=DIM, stroke_width=2.2, max_tip_length_to_length_ratio=0.35)
+        b_sorted = mini_bars([1, 2, 3, 4, 5], ACCENT, op=0.95)
+        sort_gfx = VGroup(b_unsorted, b_arrow, b_sorted).arrange(RIGHT, buff=0.26, aligned_edge=DOWN)
+        b_arrow.set_y(b_sorted.get_center()[1])
+        sort_gfx.move_to([card_xs[2], card_y + 0.02, 0])
+
+        card3 = VGroup(c3_bg, c3_title, sort_gfx, c3_sub)
+
+        self.play(
+            LaggedStart(
+                FadeIn(card1, shift=UP * 0.16),
+                FadeIn(card2, shift=UP * 0.16),
+                FadeIn(card3, shift=UP * 0.16),
+                lag_ratio=0.15,
+            ),
+            run_time=0.85,
+        )
+
+        # Bottom visual callout
+        key_pill = VGroup(tile(0.95, 0.44, BG_ACCENT), T("#104", size=18, color=ACCENT, weight=BOLD))
+        key_arr = Arrow(ORIGIN, RIGHT * 0.48, buff=0, color=ACCENT, stroke_width=2.4, max_tip_length_to_length_ratio=0.36)
         focus = VGroup(
-            T("Most common desk task:", size=21, color=DIM),
-            T("looking up a book by its book number", size=22, color=ACCENT, weight=BOLD),
-        ).arrange(RIGHT, buff=0.18).to_edge(DOWN, buff=0.55)
+            T("Main desk task:", size=20, color=DIM),
+            key_pill,
+            key_arr,
+            T("Find book by number", size=21, color=ACCENT, weight=BOLD),
+        ).arrange(RIGHT, buff=0.20).to_edge(DOWN, buff=0.58)
         self.play(FadeIn(focus, shift=UP * 0.12), run_time=0.45)
         self.wait(1.6)
 

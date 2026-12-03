@@ -7,11 +7,11 @@ public class Demo {
     public static void main(String[] args) {
 
         Book[] books = {
-            new Book(105, "Java", 2020),
-            new Book(102, "Algorithms", 2021),
-            new Book(108, "Databases", 2022),
-            new Book(101, "Networks", 2019),
-            new Book(104, "Python", 2023)
+            new Book(105, "The Quantum Shield", 2026),
+            new Book(102, "Outprepared", 2025),
+            new Book(108, "Outprepared II", 2026),
+            new Book(101, "AI & Cybersecurity: Game Changer", 2025),
+            new Book(104, "Red Team Ready", 2026)
         };
 
         // 1. Add books to our three structures.
