@@ -924,30 +924,305 @@ class Slide09Recommendation(Scene):
         h = header("Our Recommendation for Riverside Library")
         self.play(FadeIn(h), run_time=0.4)
 
-        recs = [
-            ("DATA STRUCTURE", "Hash Map", "Desk lookups & checkout", "43× faster lookups than Array", "234× faster removals than Array"),
-            ("SEARCH", "Binary Search", "Sorted catalogue queries", "At most 14 checks for 10k books", "714× fewer checks than Linear"),
-            ("SORT", "Merge Sort", "Re-sorting any input order", "105× faster on reverse-ordered data", "Predictable O(n log n) speed"),
-        ]
-        cols = VGroup()
-        for k, v, role_s, d1, d2 in recs:
-            bg = tile(4.05, 2.75, BG_TILE)
-            k_t = T(k, size=14, color=DIM, weight=BOLD).move_to(bg.get_top() + DOWN * 0.38)
-            v_t = T(v, size=32, color=ACCENT, weight=BOLD).move_to(bg.get_center() + UP * 0.36)
-            r_t = T(role_s, size=15, color=DIM).move_to(bg.get_center() + DOWN * 0.14)
-            d_grp = VGroup(T(d1, size=16, color=FG), T(d2, size=16, color=DIM)).arrange(DOWN, buff=0.08).move_to(bg.get_bottom() + UP * 0.52)
-            cols.add(VGroup(bg, k_t, v_t, r_t, d_grp))
+        card_y = 0.72
+        card_w, card_h = 4.05, 3.60
+        card_xs = [-4.35, 0.0, 4.35]
 
-        cols.arrange(RIGHT, buff=0.30).move_to([0, 0.38, 0])
-        self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.2) for c in cols], lag_ratio=0.15), run_time=0.85)
+        def make_card_shell(cx, role_str, title_str):
+            bg = tile(card_w, card_h, BG_TILE).move_to([cx, card_y, 0])
+            top_bar = tile(card_w, 0.06, ACCENT).move_to(bg.get_top() + DOWN * 0.03)
+            role = T(role_str, size=13, color=DIM, weight=BOLD).move_to([cx, card_y + 1.46, 0])
+            title = T(title_str, size=29, color=ACCENT, weight=BOLD).move_to([cx, card_y + 1.00, 0])
+            sep = Line(
+                [cx - 1.68, card_y - 0.90, 0],
+                [cx + 1.68, card_y - 0.90, 0],
+                color=LINE_COL, stroke_width=1.0,
+            )
+            return bg, VGroup(bg, top_bar, role, title, sep)
 
-        rule = Line(LEFT * 6.1, RIGHT * 6.1, color=LINE_COL, stroke_width=1.2).move_to([0, -1.52, 0])
-        lim_lbl = T("When to switch", size=21, color=ALERT, weight=BOLD).move_to([0, -2.06, 0])
-        lim_txt = T("If Riverside Library needs range searches (books #2000 to #3000) or grows across branches,", size=18, color=FG)
-        lim_txt2 = T("switch from an in-memory Hash Map to a Balanced Tree or B-Tree database.", size=18, color=DIM)
-        lim_grp = VGroup(lim_txt, lim_txt2).arrange(DOWN, buff=0.10).move_to([0, -2.76, 0])
-        self.play(Create(rule), FadeIn(lim_lbl, lim_grp), run_time=0.6)
-        self.wait(1.6)
+        def make_stat_pair(cx, left_big, left_sub, right_big, right_sub, left_size=24, right_size=24):
+            s1 = VGroup(
+                T(left_big, size=left_size, color=FG, weight=BOLD),
+                T(left_sub, size=13, color=DIM),
+            ).arrange(DOWN, buff=0.06).move_to([cx - 0.95, card_y - 1.36, 0])
+            mid_sep = Line(
+                [cx, card_y - 1.08, 0],
+                [cx, card_y - 1.62, 0],
+                color=LINE_COL, stroke_width=1.0,
+            )
+            s2 = VGroup(
+                T(right_big, size=right_size, color=ACCENT, weight=BOLD),
+                T(right_sub, size=13, color=DIM),
+            ).arrange(DOWN, buff=0.06).move_to([cx + 0.95, card_y - 1.36, 0])
+            return VGroup(s1, mid_sep, s2)
+
+        # ---- Card 1: Hash Map ----
+        _, c1_shell = make_card_shell(card_xs[0], "DATA STRUCTURE", "Hash Map")
+        gfx_y = card_y - 0.06
+
+        # Mini key + buckets for O(1) direct jump
+        h_key = VGroup(
+            tile(0.92, 0.48, BG_ACCENT),
+            T("#104", size=17, color=ACCENT, weight=BOLD),
+        ).move_to([card_xs[0] - 1.16, gfx_y + 0.30, 0])
+
+        h_buckets = VGroup()
+        b_labels = ["0", "1", "2", "3", "4"]
+        b_start_x = card_xs[0] - 1.12
+        for i, bl in enumerate(b_labels):
+            bx = b_start_x + i * 0.56
+            box = tile(0.48, 0.44, BG_TILE_HI)
+            idx_t = T(bl, size=11, color=DIM).next_to(box, DOWN, buff=0.06)
+            val_t = T("104" if i == 4 else "", size=13, color=BLACK, weight=BOLD).move_to(box)
+            if i == 4:
+                val_t.set_opacity(0)
+            h_buckets.add(VGroup(box, idx_t, val_t).move_to([bx, gfx_y - 0.36, 0]))
+
+        h_jump = CurvedArrow(
+            h_key.get_right() + RIGHT * 0.06,
+            h_buckets[4][0].get_top() + UP * 0.06,
+            angle=-0.42, color=ACCENT, stroke_width=2.6, tip_length=0.15,
+        )
+        h_fn_lbl = T("h(k) → O(1)", size=14, color=ACCENT).move_to([card_xs[0] + 0.44, gfx_y + 0.44, 0])
+        c1_stats = make_stat_pair(card_xs[0], "43×", "faster lookup", "234×", "faster remove")
+
+        # ---- Card 2: Binary Search ----
+        _, c2_shell = make_card_shell(card_xs[1], "SEARCH", "Binary Search")
+
+        bs_cells = VGroup()
+        bs_vals = ["1", "2", "3", "4", "5", "6", "7", "8"]
+        for i, bv in enumerate(bs_vals):
+            cell_bg = tile(0.38, 0.46, "#343E4D")
+            cell_t = T(bv, size=14, color=FG)
+            bs_cells.add(VGroup(cell_bg, cell_t))
+        bs_cells.arrange(RIGHT, buff=0.06).move_to([card_xs[1], gfx_y + 0.14, 0])
+
+        bs_bracket_1 = Line(
+            bs_cells[0].get_bottom() + DOWN * 0.18,
+            bs_cells[7].get_bottom() + DOWN * 0.18,
+            color=DIM, stroke_width=2.0,
+        )
+        bs_bracket_2 = Line(
+            bs_cells[4].get_bottom() + DOWN * 0.18,
+            bs_cells[7].get_bottom() + DOWN * 0.18,
+            color=ACCENT, stroke_width=2.4,
+        )
+        bs_bracket_3 = Line(
+            bs_cells[4].get_bottom() + DOWN * 0.18,
+            bs_cells[5].get_bottom() + DOWN * 0.18,
+            color=ACCENT, stroke_width=2.6,
+        )
+        bs_bracket_4 = Line(
+            bs_cells[5].get_left() + DOWN * 0.41,
+            bs_cells[5].get_right() + DOWN * 0.41,
+            color=ACCENT, stroke_width=3.0,
+        )
+        bs_step_lbl = T("Halves each step", size=13, color=DIM).move_to([card_xs[1], gfx_y - 0.48, 0])
+        c2_stats = make_stat_pair(card_xs[1], "14", "max checks / 10k", "714×", "vs Linear")
+
+        # ---- Card 3: Merge Sort ----
+        _, c3_shell = make_card_shell(card_xs[2], "SORT", "Merge Sort")
+
+        ms_init = [6, 5, 4, 3, 2, 1]
+        ms_bw, ms_gap = 0.36, 0.10
+        ms_base_y = gfx_y - 0.42
+        ms_xs = [card_xs[2] + (i - 2.5) * (ms_bw + ms_gap) for i in range(6)]
+        ms_bars = {}
+        ms_bar_grp = VGroup()
+        for i, v in enumerate(ms_init):
+            bh = 0.165 * v
+            r = tile(ms_bw, bh, ALERT, opacity=0.88).move_to([ms_xs[i], ms_base_y + bh / 2, 0])
+            ms_bars[v] = r
+            ms_bar_grp.add(r)
+        ms_lbl = T("Reverse input", size=13, color=DIM).move_to([card_xs[2], gfx_y - 0.66, 0])
+        c3_stats = make_stat_pair(card_xs[2], "105×", "vs Insertion", "O(n log n)", "always", left_size=24, right_size=19)
+
+        # Reveal card shells + initial visuals
+        self.play(
+            LaggedStart(
+                FadeIn(c1_shell, h_key, h_buckets, shift=UP * 0.18),
+                FadeIn(c2_shell, bs_cells, bs_bracket_1, bs_step_lbl, shift=UP * 0.18),
+                FadeIn(c3_shell, ms_bar_grp, ms_lbl, shift=UP * 0.18),
+                lag_ratio=0.14,
+            ),
+            run_time=0.80,
+        )
+
+        # Animate Card 1: Hash Map O(1) jump
+        self.play(
+            Create(h_jump),
+            FadeIn(h_fn_lbl, shift=UP * 0.08),
+            run_time=0.45,
+        )
+        self.play(
+            h_buckets[4][0].animate.set_fill(ACCENT, opacity=1.0),
+            h_buckets[4][2].animate.set_opacity(1.0),
+            FadeIn(c1_stats, shift=UP * 0.10),
+            run_time=0.40,
+        )
+
+        # Animate Card 2: Binary Search halving
+        self.play(
+            *[bs_cells[i].animate.set_opacity(0.20) for i in range(0, 4)],
+            Transform(bs_bracket_1, bs_bracket_2),
+            run_time=0.38,
+        )
+        self.play(
+            *[bs_cells[i].animate.set_opacity(0.20) for i in range(6, 8)],
+            Transform(bs_bracket_1, bs_bracket_3),
+            run_time=0.35,
+        )
+        self.play(
+            bs_cells[4].animate.set_opacity(0.20),
+            bs_cells[5][0].animate.set_fill(ACCENT, opacity=1.0),
+            bs_cells[5][1].animate.set_color(BLACK),
+            Transform(bs_bracket_1, bs_bracket_4),
+            FadeIn(c2_stats, shift=UP * 0.10),
+            run_time=0.38,
+        )
+
+        # Animate Card 3: Merge Sort 2-pass visual sort from reverse order
+        pass1 = [5, 6, 3, 4, 1, 2]
+        self.play(
+            *[ms_bars[v].animate.set_x(ms_xs[i]).set_fill("#56667A", opacity=0.95) for i, v in enumerate(pass1)],
+            run_time=0.42,
+        )
+        pass2 = [1, 2, 3, 4, 5, 6]
+        self.play(
+            *[ms_bars[v].animate.set_x(ms_xs[i]).set_fill(ACCENT, opacity=1.0) for i, v in enumerate(pass2)],
+            Transform(ms_lbl, T("Predictable every run", size=13, color=ACCENT).move_to(ms_lbl)),
+            FadeIn(c3_stats, shift=UP * 0.10),
+            run_time=0.48,
+        )
+
+        # ---- Bottom Section: Visual "When to Switch" Upgrade Flow ----
+        rule = Line(LEFT * 6.37, RIGHT * 6.37, color=LINE_COL, stroke_width=1.2).move_to([0, -1.36, 0])
+        bot_y = -2.52
+        bot_h = 1.78
+
+        # Left card: Triggers (Range queries + Multi-branch)
+        trig_w = 5.50
+        trig_cx = -3.62
+        trig_bg = tile(trig_w, bot_h, BG_TILE).move_to([trig_cx, bot_y, 0])
+        trig_bar = tile(0.07, bot_h, ALERT).move_to(trig_bg.get_left() + RIGHT * 0.035)
+        trig_hdr = T("WHEN TO SWITCH", size=13, color=ALERT, weight=BOLD).move_to(
+            [trig_bg.get_left()[0] + 0.30, bot_y + 0.62, 0], aligned_edge=LEFT
+        )
+
+        # Trigger 1 graphic: Range query [#2000..#3000]
+        rg_cx = trig_cx - 1.25
+        rg_slots = VGroup(*[tile(0.28, 0.30, "#2C333F") for _ in range(6)]).arrange(RIGHT, buff=0.05)
+        rg_slots.move_to([rg_cx, bot_y + 0.08, 0])
+        rg_span = Line(
+            rg_slots[2].get_bottom() + DOWN * 0.09,
+            rg_slots[4].get_bottom() + DOWN * 0.09,
+            color=ALERT, stroke_width=2.6,
+        )
+        rg_sub = VGroup(
+            T("Range Queries", size=15, color=FG, weight=BOLD),
+            T("#2000 to #3000", size=12, color=DIM),
+        ).arrange(DOWN, buff=0.04).move_to([rg_cx, bot_y - 0.48, 0])
+
+        # Vertical mini separator between the two triggers
+        trig_mid = Line(
+            [trig_cx + 0.12, bot_y + 0.36, 0],
+            [trig_cx + 0.12, bot_y - 0.64, 0],
+            color=LINE_COL, stroke_width=1.0,
+        )
+
+        # Trigger 2 graphic: Multi-branch network
+        br_cx = trig_cx + 1.42
+        br_top = [br_cx, bot_y + 0.28, 0]
+        br_l = [br_cx - 0.56, bot_y - 0.08, 0]
+        br_r = [br_cx + 0.56, bot_y - 0.08, 0]
+        br_lines = VGroup(
+            Line(br_top, br_l, color=LINE_COL, stroke_width=2.0),
+            Line(br_top, br_r, color=LINE_COL, stroke_width=2.0),
+            Line(br_l, br_r, color=LINE_COL, stroke_width=1.6),
+        ).set_z_index(1)
+        br_nodes = VGroup(
+            Dot(br_top, radius=0.09, color=FG),
+            Dot(br_l, radius=0.09, color=DIM),
+            Dot(br_r, radius=0.09, color=DIM),
+        ).set_z_index(2)
+        br_sub = VGroup(
+            T("Multi-Branch", size=15, color=FG, weight=BOLD),
+            T("Shared catalogue", size=12, color=DIM),
+        ).arrange(DOWN, buff=0.04).move_to([br_cx, bot_y - 0.48, 0])
+
+        trig_card = VGroup(trig_bg, trig_bar, trig_hdr, rg_slots, rg_sub, trig_mid, br_lines, br_nodes, br_sub)
+
+        # Center switch arrow
+        sw_arrow = Arrow(
+            [trig_bg.get_right()[0] + 0.14, bot_y, 0],
+            [0.34, bot_y, 0],
+            buff=0, color=ALERT, stroke_width=2.8, max_tip_length_to_length_ratio=0.22,
+        )
+        sw_lbl = T("from Hash Map", size=12, color=DIM).next_to(sw_arrow, UP, buff=0.10)
+
+        # Right card: Upgrade target (Balanced Tree / B-Tree)
+        up_w = 5.90
+        up_cx = 3.42
+        up_bg = tile(up_w, bot_h, BG_TILE).move_to([up_cx, bot_y, 0])
+        up_bar = tile(0.07, bot_h, ACCENT).move_to(up_bg.get_left() + RIGHT * 0.035)
+        up_text = VGroup(
+            T("UPGRADE TO", size=13, color=DIM, weight=BOLD),
+            T("Balanced Tree", size=22, color=ACCENT, weight=BOLD),
+            T("or B-Tree DB", size=22, color=ACCENT, weight=BOLD),
+            T("Ordered & disk-backed", size=13, color=DIM),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.09).move_to(
+            [up_bg.get_left()[0] + 0.34, bot_y, 0], aligned_edge=LEFT
+        )
+
+        # B-Tree mini diagram on right half of upgrade card
+        bt_cx = up_cx + 1.38
+        bt_root_pos = [bt_cx, bot_y + 0.36, 0]
+        bt_root = VGroup(
+            tile(1.44, 0.38, BG_TILE_HI),
+            T("2000  |  3000", size=13, color=FG, weight=BOLD),
+        ).move_to(bt_root_pos).set_z_index(2)
+
+        bt_leaf_xs = [bt_cx - 1.00, bt_cx, bt_cx + 1.00]
+        bt_leaf_y = bot_y - 0.38
+        bt_leaf_lbls = ["< 2000", "2k..3k", "> 3000"]
+        bt_edges = VGroup()
+        bt_leaves = VGroup()
+        for lx, ll in zip(bt_leaf_xs, bt_leaf_lbls):
+            e = Line(bt_root_pos, [lx, bt_leaf_y, 0], color=LINE_COL, stroke_width=2.0).set_z_index(1)
+            bt_edges.add(e)
+            lf = VGroup(
+                tile(0.84, 0.38, BG_TILE_HI),
+                T(ll, size=12, color=DIM, weight=BOLD),
+            ).move_to([lx, bt_leaf_y, 0]).set_z_index(2)
+            bt_leaves.add(lf)
+
+        up_card_base = VGroup(up_bg, up_bar, up_text, bt_root)
+
+        self.play(Create(rule), FadeIn(trig_card, shift=UP * 0.14), run_time=0.50)
+        self.play(
+            *[rg_slots[i].animate.set_fill(ALERT, opacity=0.95) for i in (2, 3, 4)],
+            Create(rg_span),
+            *[n.animate.set_color(ALERT) for n in br_nodes],
+            run_time=0.45,
+        )
+        self.play(
+            GrowArrow(sw_arrow),
+            FadeIn(sw_lbl),
+            FadeIn(up_card_base, shift=LEFT * 0.16),
+            run_time=0.50,
+        )
+        self.play(
+            LaggedStart(*[Create(e) for e in bt_edges], lag_ratio=0.10),
+            LaggedStart(*[FadeIn(lf, shift=UP * 0.10) for lf in bt_leaves], lag_ratio=0.10),
+            run_time=0.48,
+        )
+        self.play(
+            bt_edges[1].animate.set_color(ACCENT).set_stroke(width=2.8),
+            bt_leaves[1][0].animate.set_fill(ACCENT, opacity=1.0),
+            bt_leaves[1][1].animate.set_color(BLACK),
+            run_time=0.38,
+        )
+        self.wait(1.8)
 
 
 # -----------------------------------------------------------------------------
